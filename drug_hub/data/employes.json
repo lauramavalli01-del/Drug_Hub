@@ -1,0 +1,28 @@
+[
+    {
+        "id": 1,
+        "name": "João Silva",
+        "role": "farmaceutico",
+        "pharmacy": "centro",
+        "phone": "(11) 98765-4321",
+        "email": "joao.silva@drughub.com",
+        "cpf": "123.456.789-00",
+        "birthdate": "1985-03-15",
+        "admission": "2020-01-10",
+        "salary": 4500.00,
+        "status": "active"
+    },
+    {
+        "id": 2,
+        "name": "Maria Santos",
+        "role": "atendente",
+        "pharmacy": "zona-sul",
+        "phone": "(11) 97654-3210",
+        "email": "maria.santos@drughub.com",
+        "cpf": "234.567.890-11",
+        "birthdate": "1990-07-22",
+        "admission": "2021-03-15",
+        "salary": 2200.00,
+        "status": "active"
+    }
+]

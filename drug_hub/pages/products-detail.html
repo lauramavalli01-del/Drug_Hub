@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DrugHub - Sua Farmácia Online</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c8cff;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #0dcaf0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --admin-color: #6f42c1;
+            --delivery-color: #fd7e14;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(44, 140, 255, 0.8), rgba(44, 140, 255, 0.9)), url('https://images.unsplash.com/photo-1585435557343-3b092031d5ad?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 4rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .product-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+            height: 100%;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .product-image {
+            height: 200px;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #777;
+            overflow: hidden;
+        }
+        
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .price {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+        }
+        
+        .badge-tarja {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1;
+        }
+        
+        .tarja-vermelha {
+            background-color: var(--danger-color);
+        }
+        
+        .tarja-preta {
+            background-color: var(--dark-color);
+        }
+        
+        .tarja-amarela {
+            background-color: var(--warning-color);
+            color: var(--dark-color);
+        }
+        
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+        }
+        
+        .footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+        
+        .page-section {
+            display: none;
+        }
+        
+        .page-section.active {
+            display: block;
+        }
+        
+        .search-box {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .product-detail-image {
+            height: 300px;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .product-detail-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .cart-item-image {
+            width: 80px;
+            height: 80px;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .cart-item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .favorite-btn.active {
+            color: var(--danger-color);
+        }
+        
+        .prescription-required {
+            color: var(--danger-color);
+            font-weight: bold;
+        }
+        
+        .login-container {
+            max-width: 400px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .user-badge {
+            font-size: 0.8rem;
+            margin-left: 0.5rem;
+        }
+        
+        .admin-sidebar {
+            background-color: var(--admin-color);
+            color: white;
+            min-height: calc(100vh - 56px);
+            padding: 0;
+        }
+        
+        .admin-sidebar .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .admin-sidebar .nav-link:hover, .admin-sidebar .nav-link.active {
+            color: white;
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        .admin-sidebar .nav-link i {
+            width: 20px;
+            text-align: center;
+            margin-right: 10px;
+        }
+        
+        .stats-card {
+            border-left: 4px solid;
+            transition: transform 0.3s;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stats-sales {
+            border-left-color: var(--primary-color);
+        }
+        
+        .stats-products {
+            border-left-color: var(--success-color);
+        }
+        
+        .stats-users {
+            border-left-color: var(--info-color);
+        }
+        
+        .stats-revenue {
+            border-left-color: var(--warning-color);
+        }
+        
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            padding: 1rem;
+            background-color: #f8f9fa;
+        }
+        
+        .chat-message {
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            max-width: 80%;
+        }
+        
+        .chat-message.user {
+            background-color: var(--primary-color);
+            color: white;
+            margin-left: auto;
+        }
+        
+        .chat-message.other {
+            background-color: white;
+            border: 1px solid #dee2e6;
+        }
+        
+        .low-stock {
+            background-color: rgba(255, 193, 7, 0.2);
+        }
+        
+        .out-of-stock {
+            background-color: rgba(220, 53, 69, 0.2);
+        }
+        
+        .high-stock {
+            background-color: rgba(25, 135, 84, 0.2);
+        }
+        
+        .delivery-badge {
+            background-color: var(--delivery-color);
+        }
+        
+        .admin-badge {
+            background-color: var(--admin-color);
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="#" onclick="loadPage('home')">Início</a></li>
+            <li class="breadcrumb-item"><a href="#" onclick="loadPage('products')">Produtos</a></li>
+            <li class="breadcrumb-item active" id="product-breadcrumb">Detalhes</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="product-detail-image mb-4" id="product-detail-image">
+                <!-- Imagem será carregada via JavaScript -->
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <h1 id="product-detail-name">Nome do Produto</h1>
+                <button class="btn btn-outline-danger" id="product-favorite-btn">
+                    <i class="bi bi-heart"></i>
+                </button>
+            </div>
+            
+            <div class="mb-3">
+                <span class="price h3" id="product-detail-price">R$ 0,00</span>
+            </div>
+            
+            <div class="mb-3">
+                <span class="badge bg-secondary" id="product-category">Categoria</span>
+                <span class="badge" id="product-tarja">Tarja</span>
+            </div>
+            
+            <p class="mb-4" id="product-detail-description">Descrição do produto</p>
+            
+            <div class="mb-4">
+                <h5>Informações do Produto</h5>
+                <ul class="list-unstyled">
+                    <li><strong>Laboratório:</strong> <span id="product-laboratory">-</span></li>
+                    <li><strong>Substância Ativa:</strong> <span id="product-substance">-</span></li>
+                    <li><strong>Concentração:</strong> <span id="product-concentration">-</span></li>
+                    <li><strong>Forma Farmacêutica:</strong> <span id="product-form">-</span></li>
+                    <li><strong>Quantidade:</strong> <span id="product-quantity">-</span></li>
+                </ul>
+            </div>
+            
+            <div class="mb-4">
+                <div class="d-flex align-items-center">
+                    <label class="me-3"><strong>Quantidade:</strong></label>
+                    <div class="input-group" style="width: 150px;">
+                        <button class="btn btn-outline-secondary" type="button" id="decrease-qty">-</button>
+                        <input type="text" class="form-control text-center" value="1" id="product-quantity-input" readonly>
+                        <button class="btn btn-outline-secondary" type="button" id="increase-qty">+</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-grid gap-2 d-md-flex">
+                <button class="btn btn-primary btn-lg flex-fill" id="add-to-cart-btn">
+                    <i class="bi bi-cart-plus"></i> Adicionar ao Carrinho
+                </button>
+                <button class="btn btn-outline-primary btn-lg" id="buy-now-btn">
+                    Comprar Agora
+                </button>
+            </div>
+            
+            <div class="mt-3" id="prescription-warning">
+                <!-- Aviso sobre prescrição será exibido se necessário -->
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+
+<script>
+// Carregar detalhes do produto
+async function loadProductDetail(product) {
+    if (!product) {
+        // Tentar recuperar o produto da session storage
+        const productId = sessionStorage.getItem('currentProductId');
+        if (productId) {
+            const response = await fetch('../data/products.json');
+            const products = await response.json();
+            product = products.find(p => p.id === parseInt(productId));
+        }
+    }
+
+    if (!product) {
+        document.getElementById('main-content').innerHTML = `
+            <div class="container mt-5">
+                <div class="alert alert-warning">
+                    <h4>Produto não encontrado</h4>
+                    <p>O produto solicitado não está disponível.</p>
+                    <button class="btn btn-primary" onclick="loadPage('products')">Voltar para Produtos</button>
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    // Atualizar elementos da página
+    document.getElementById('product-detail-name').textContent = product.name;
+    document.getElementById('product-detail-price').textContent = `R$ ${product.price.toFixed(2)}`;
+    document.getElementById('product-detail-description').textContent = product.description;
+    
+    // Atualizar breadcrumb
+    document.getElementById('product-breadcrumb').textContent = product.name;
+    
+    // Atualizar categoria
+    let categoryText = '';
+    switch(product.category) {
+        case 'generics': categoryText = 'Genéricos'; break;
+        case 'tarjados': categoryText = 'Tarjados'; break;
+        case 'hygiene': categoryText = 'Higiene'; break;
+        case 'beauty': categoryText = 'Beleza'; break;
+    }
+    document.getElementById('product-category').textContent = categoryText;
+    
+    // Atualizar tarja
+    const tarjaElement = document.getElementById('product-tarja');
+    if (product.tarja !== 'none') {
+        tarjaElement.textContent = `Tarja ${product.tarja}`;
+        tarjaElement.className = `badge tarja-${product.tarja}`;
+    } else {
+        tarjaElement.textContent = 'Sem tarja';
+        tarjaElement.className = 'badge bg-secondary';
+    }
+    
+    // Atualizar informações detalhadas
+    document.getElementById('product-laboratory').textContent = product.laboratory;
+    document.getElementById('product-substance').textContent = product.substance;
+    document.getElementById('product-concentration').textContent = product.concentration;
+    document.getElementById('product-form').textContent = product.form;
+    document.getElementById('product-quantity').textContent = product.quantity;
+    
+    // Atualizar imagem
+    const imageContainer = document.getElementById('product-detail-image');
+    imageContainer.innerHTML = product.image;
+    
+    // Atualizar botão de favoritos
+    const isFavorite = favorites.includes(product.id);
+    const favoriteBtn = document.getElementById('product-favorite-btn');
+    if (isFavorite) {
+        favoriteBtn.classList.add('active');
+        favoriteBtn.querySelector('i').classList.remove('bi-heart');
+        favoriteBtn.querySelector('i').classList.add('bi-heart-fill');
+    } else {
+        favoriteBtn.classList.remove('active');
+        favoriteBtn.querySelector('i').classList.remove('bi-heart-fill');
+        favoriteBtn.querySelector('i').classList.add('bi-heart');
+    }
+    
+    // Configurar evento do botão de favoritos
+    favoriteBtn.onclick = function() {
+        toggleFavorite(product.id);
+        const isNowFavorite = favorites.includes(product.id);
+        this.classList.toggle('active', isNowFavorite);
+        this.querySelector('i').classList.toggle('bi-heart', !isNowFavorite);
+        this.querySelector('i').classList.toggle('bi-heart-fill', isNowFavorite);
+    };
+    
+    // Configurar quantidade
+    document.getElementById('decrease-qty').onclick = function() {
+        const quantityInput = document.getElementById('product-quantity-input');
+        if (parseInt(quantityInput.value) > 1) {
+            quantityInput.value = parseInt(quantityInput.value) - 1;
+        }
+    };
+    
+    document.getElementById('increase-qty').onclick = function() {
+        const quantityInput = document.getElementById('product-quantity-input');
+        quantityInput.value = parseInt(quantityInput.value) + 1;
+    };
+    
+    // Configurar botão adicionar ao carrinho
+    document.getElementById('add-to-cart-btn').onclick = function() {
+        const quantity = parseInt(document.getElementById('product-quantity-input').value);
+        addToCart(product.id, quantity);
+    };
+    
+    // Configurar botão comprar agora
+    document.getElementById('buy-now-btn').onclick = function() {
+        const quantity = parseInt(document.getElementById('product-quantity-input').value);
+        addToCart(product.id, quantity);
+        loadPage('cart');
+    };
+    
+    // Aviso sobre prescrição
+    const prescriptionWarning = document.getElementById('prescription-warning');
+    if (product.prescription) {
+        prescriptionWarning.innerHTML = '<div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> Este produto requer prescrição médica para venda.</div>';
+    } else {
+        prescriptionWarning.innerHTML = '';
+    }
+}
+
+// Inicializar a página
+loadProductDetail();
+</script>

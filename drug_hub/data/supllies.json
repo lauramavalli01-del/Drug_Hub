@@ -1,0 +1,24 @@
+[
+    {
+        "id": 1,
+        "name": "Hypera Pharma",
+        "contact": "Carlos Silva",
+        "phone": "(11) 3456-7890",
+        "email": "vendas@hyperapharma.com.br",
+        "address": "Av. Paulista, 1000 - São Paulo/SP",
+        "products": "Benegrip, Dorflex, outros medicamentos",
+        "payment": "30",
+        "status": "active"
+    },
+    {
+        "id": 2,
+        "name": "Sanofi",
+        "contact": "Ana Oliveira",
+        "phone": "(11) 2345-6789",
+        "email": "vendas@sanofi.com.br",
+        "address": "Rua Vergueiro, 2000 - São Paulo/SP",
+        "products": "Enterogermina, outros medicamentos",
+        "payment": "45",
+        "status": "active"
+    }
+]
