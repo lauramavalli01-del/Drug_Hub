@@ -1,0 +1,3342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DrugHub - Sua Farmácia Online</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #2c8cff;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --warning-color: #ffc107;
+            --info-color: #0dcaf0;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --admin-color: #6f42c1;
+            --delivery-color: #fd7e14;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(44, 140, 255, 0.8), rgba(44, 140, 255, 0.9)), url('https://images.unsplash.com/photo-1585435557343-3b092031d5ad?ixlib=rb-4.0.3&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 4rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .product-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+            height: 100%;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+        
+        .product-image {
+            height: 200px;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #777;
+            overflow: hidden;
+        }
+        
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .price {
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 1.2rem;
+        }
+        
+        .badge-tarja {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1;
+        }
+        
+        .tarja-vermelha {
+            background-color: var(--danger-color);
+        }
+        
+        .tarja-preta {
+            background-color: var(--dark-color);
+        }
+        
+        .tarja-amarela {
+            background-color: var(--warning-color);
+            color: var(--dark-color);
+        }
+        
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+        }
+        
+        .footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+        
+        .page-section {
+            display: none;
+        }
+        
+        .page-section.active {
+            display: block;
+        }
+        
+        .search-box {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .product-detail-image {
+            height: 300px;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .product-detail-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .cart-item-image {
+            width: 80px;
+            height: 80px;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .cart-item-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .favorite-btn.active {
+            color: var(--danger-color);
+        }
+        
+        .prescription-required {
+            color: var(--danger-color);
+            font-weight: bold;
+        }
+        
+        .login-container {
+            max-width: 400px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .user-badge {
+            font-size: 0.8rem;
+            margin-left: 0.5rem;
+        }
+        
+        .admin-sidebar {
+            background-color: var(--admin-color);
+            color: white;
+            min-height: calc(100vh - 56px);
+            padding: 0;
+        }
+        
+        .admin-sidebar .nav-link {
+            color: rgba(255,255,255,0.8);
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .admin-sidebar .nav-link:hover, .admin-sidebar .nav-link.active {
+            color: white;
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        .admin-sidebar .nav-link i {
+            width: 20px;
+            text-align: center;
+            margin-right: 10px;
+        }
+        
+        .stats-card {
+            border-left: 4px solid;
+            transition: transform 0.3s;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stats-sales {
+            border-left-color: var(--primary-color);
+        }
+        
+        .stats-products {
+            border-left-color: var(--success-color);
+        }
+        
+        .stats-users {
+            border-left-color: var(--info-color);
+        }
+        
+        .stats-revenue {
+            border-left-color: var(--warning-color);
+        }
+        
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            padding: 1rem;
+            background-color: #f8f9fa;
+        }
+        
+        .chat-message {
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            max-width: 80%;
+        }
+        
+        .chat-message.user {
+            background-color: var(--primary-color);
+            color: white;
+            margin-left: auto;
+        }
+        
+        .chat-message.other {
+            background-color: white;
+            border: 1px solid #dee2e6;
+        }
+        
+        .low-stock {
+            background-color: rgba(255, 193, 7, 0.2);
+        }
+        
+        .out-of-stock {
+            background-color: rgba(220, 53, 69, 0.2);
+        }
+        
+        .high-stock {
+            background-color: rgba(25, 135, 84, 0.2);
+        }
+        
+        .delivery-badge {
+            background-color: var(--delivery-color);
+        }
+        
+        .admin-badge {
+            background-color: var(--admin-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#" data-page="home">DRUGHUB</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto" id="main-nav">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-page="home">Inicial</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="products" data-category="generics">Genéricos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="products" data-category="tarjados">Tarjados</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="products" data-category="hygiene">Higiene</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="products" data-category="beauty">Beleza</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="products" data-category="promotions">Promoções</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <div class="input-group search-box">
+                        <input type="text" class="form-control" placeholder="Pesquisar produtos..." id="search-input">
+                        <button class="btn btn-light" type="button" id="search-btn">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                    <div class="ms-2 position-relative">
+                        <button class="btn btn-light position-relative" id="cart-btn">
+                            <i class="bi bi-cart3"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-badge" id="cart-count">0</span>
+                        </button>
+                    </div>
+                    <div class="ms-2">
+                        <button class="btn btn-light" id="favorites-btn">
+                            <i class="bi bi-heart"></i>
+                        </button>
+                    </div>
+                    <div class="ms-2" id="user-menu">
+                        <button class="btn btn-light" id="login-btn">
+                            <i class="bi bi-person"></i> Entrar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Páginas do Cliente -->
+    <div id="client-pages">
+        <!-- Página Inicial -->
+        <section id="home" class="page-section active">
+            <!-- Hero Section -->
+            <div class="hero-section text-center">
+                <div class="container">
+                    <h1 class="display-4 fw-bold">Sua Farmácia Online de Confiança</h1>
+                    <p class="lead">Medicamentos, produtos de higiene e beleza com os melhores preços e entrega rápida</p>
+                    <div class="mt-4">
+                        <button class="btn btn-light btn-lg me-2" data-page="products" data-category="promotions">Ver Promoções</button>
+                        <button class="btn btn-outline-light btn-lg" data-page="products">Todos os Produtos</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categorias -->
+            <div class="container">
+                <h2 class="text-center mb-4">Categorias</h2>
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="card h-100 text-center category-card" data-page="products" data-category="generics">
+                            <div class="card-body">
+                                <i class="bi bi-capsule display-4 text-primary"></i>
+                                <h3 class="card-title">Genéricos</h3>
+                                <p class="card-text">Medicamentos genéricos com qualidade garantida</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100 text-center category-card" data-page="products" data-category="tarjados">
+                            <div class="card-body">
+                                <i class="bi bi-prescription2 display-4 text-primary"></i>
+                                <h3 class="card-title">Tarjados</h3>
+                                <p class="card-text">Medicamentos que exigem prescrição médica</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100 text-center category-card" data-page="products" data-category="hygiene">
+                            <div class="card-body">
+                                <i class="bi bi-droplet display-4 text-primary"></i>
+                                <h3 class="card-title">Higiene</h3>
+                                <p class="card-text">Produtos para sua higiene pessoal e bem-estar</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Produtos em Destaque -->
+            <div class="container mt-5">
+                <h2 class="text-center mb-4">Produtos em Destaque</h2>
+                <div class="row g-4" id="featured-products">
+                    <!-- Produtos serão carregados via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Página de Produtos -->
+        <section id="products" class="page-section">
+            <div class="container">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 id="products-title">Todos os Produtos</h2>
+                    <div class="d-flex">
+                        <select class="form-select me-2" id="sort-products">
+                            <option value="name">Ordenar por Nome</option>
+                            <option value="price-low">Preço: Menor para Maior</option>
+                            <option value="price-high">Preço: Maior para Menor</option>
+                        </select>
+                        <button class="btn btn-outline-primary" id="filter-toggle">
+                            <i class="bi bi-funnel"></i> Filtros
+                        </button>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Filtros -->
+                    <div class="col-md-3 mb-4" id="filters-section">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Filtros</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label class="form-label">Categoria</label>
+                                    <select class="form-select" id="category-filter">
+                                        <option value="all">Todas as Categorias</option>
+                                        <option value="generics">Genéricos</option>
+                                        <option value="tarjados">Tarjados</option>
+                                        <option value="hygiene">Higiene</option>
+                                        <option value="beauty">Beleza</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Preço Máximo</label>
+                                    <input type="range" class="form-range" min="0" max="200" step="10" id="price-filter">
+                                    <div class="d-flex justify-content-between">
+                                        <span>R$ 0</span>
+                                        <span id="price-filter-value">R$ 200</span>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Laboratório</label>
+                                    <select class="form-select" id="laboratory-filter">
+                                        <option value="all">Todos os Laboratórios</option>
+                                        <!-- Opções serão preenchidas via JavaScript -->
+                                    </select>
+                                </div>
+                                <button class="btn btn-primary w-100" id="apply-filters">Aplicar Filtros</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Produtos -->
+                    <div class="col-md-9">
+                        <div class="row g-4" id="products-list">
+                            <!-- Produtos serão carregados via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Página de Detalhes do Produto -->
+        <section id="product-detail" class="page-section">
+            <div class="container">
+                <nav aria-label="breadcrumb" class="mb-4">
+                    <ol class="breadcrumb">
+                        <li class="breadcrumb-item"><a href="#" data-page="home">Início</a></li>
+                        <li class="breadcrumb-item"><a href="#" data-page="products">Produtos</a></li>
+                        <li class="breadcrumb-item active" id="product-breadcrumb">Detalhes</li>
+                    </ol>
+                </nav>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="product-detail-image mb-4">
+                            <!-- Imagem será carregada via JavaScript -->
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <h1 id="product-detail-name">Nome do Produto</h1>
+                            <button class="btn btn-outline-danger" id="product-favorite-btn">
+                                <i class="bi bi-heart"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <span class="price h3" id="product-detail-price">R$ 0,00</span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <span class="badge bg-secondary" id="product-category">Categoria</span>
+                            <span class="badge" id="product-tarja">Tarja</span>
+                        </div>
+                        
+                        <p class="mb-4" id="product-detail-description">Descrição do produto</p>
+                        
+                        <div class="mb-4">
+                            <h5>Informações do Produto</h5>
+                            <ul class="list-unstyled">
+                                <li><strong>Laboratório:</strong> <span id="product-laboratory">-</span></li>
+                                <li><strong>Substância Ativa:</strong> <span id="product-substance">-</span></li>
+                                <li><strong>Concentração:</strong> <span id="product-concentration">-</span></li>
+                                <li><strong>Forma Farmacêutica:</strong> <span id="product-form">-</span></li>
+                                <li><strong>Quantidade:</strong> <span id="product-quantity">-</span></li>
+                            </ul>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center">
+                                <label class="me-3"><strong>Quantidade:</strong></label>
+                                <div class="input-group" style="width: 150px;">
+                                    <button class="btn btn-outline-secondary" type="button" id="decrease-qty">-</button>
+                                    <input type="text" class="form-control text-center" value="1" id="product-quantity-input" readonly>
+                                    <button class="btn btn-outline-secondary" type="button" id="increase-qty">+</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex">
+                            <button class="btn btn-primary btn-lg flex-fill" id="add-to-cart-btn">
+                                <i class="bi bi-cart-plus"></i> Adicionar ao Carrinho
+                            </button>
+                            <button class="btn btn-outline-primary btn-lg" id="buy-now-btn">
+                                Comprar Agora
+                            </button>
+                        </div>
+                        
+                        <div class="mt-3" id="prescription-warning">
+                            <!-- Aviso sobre prescrição será exibido se necessário -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Página de Pesquisa -->
+        <section id="search" class="page-section">
+            <div class="container">
+                <h2 class="mb-4">Resultados da Pesquisa</h2>
+                <p class="text-muted mb-4">Resultados para: <strong id="search-query"></strong></p>
+                <div class="row g-4" id="search-results">
+                    <!-- Resultados serão carregados via JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Página de Favoritos -->
+        <section id="favorites" class="page-section">
+            <div class="container">
+                <h2 class="mb-4">Meus Favoritos</h2>
+                <div class="row g-4" id="favorites-list">
+                    <!-- Favoritos serão carregados via JavaScript -->
+                </div>
+                <div id="empty-favorites" class="text-center py-5" style="display: none;">
+                    <i class="bi bi-heart display-1 text-muted"></i>
+                    <h3 class="mt-3">Nenhum produto favoritado</h3>
+                    <p class="text-muted">Adicione produtos aos seus favoritos para vê-los aqui</p>
+                    <button class="btn btn-primary mt-3" data-page="products">Ver Produtos</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Página do Carrinho -->
+        <section id="cart" class="page-section">
+            <div class="container">
+                <h2 class="mb-4">Meu Carrinho</h2>
+                
+                <div id="empty-cart" class="text-center py-5" style="display: none;">
+                    <i class="bi bi-cart-x display-1 text-muted"></i>
+                    <h3 class="mt-3">Seu carrinho está vazio</h3>
+                    <p class="text-muted">Adicione produtos ao seu carrinho para continuar</p>
+                    <button class="btn btn-primary mt-3" data-page="products">Ver Produtos</button>
+                </div>
+                
+                <div id="cart-content" style="display: none;">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0">Itens do Carrinho</h5>
+                                </div>
+                                <div class="card-body" id="cart-items">
+                                    <!-- Itens do carrinho serão carregados via JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0">Resumo do Pedido</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Subtotal:</span>
+                                        <span id="cart-subtotal">R$ 0,00</span>
+                                    </div>
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <span>Frete:</span>
+                                        <span id="cart-shipping">R$ 0,00</span>
+                                    </div>
+                                    <hr>
+                                    <div class="d-flex justify-content-between mb-3">
+                                        <strong>Total:</strong>
+                                        <strong id="cart-total">R$ 0,00</strong>
+                                    </div>
+                                    <button class="btn btn-primary w-100 btn-lg" id="checkout-btn">Finalizar Compra</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Página de Checkout/Entrega -->
+        <section id="checkout" class="page-section">
+            <div class="container">
+                <h2 class="mb-4">Finalizar Compra</h2>
+                
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">Dados de Entrega</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="delivery-form">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="full-name" class="form-label">Nome Completo</label>
+                                            <input type="text" class="form-control" id="full-name" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="email" class="form-label">E-mail</label>
+                                            <input type="email" class="form-control" id="email" required>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="cpf" class="form-label">CPF</label>
+                                            <input type="text" class="form-control" id="cpf" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="phone" class="form-label">Telefone</label>
+                                            <input type="tel" class="form-control" id="phone" required>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label for="cep" class="form-label">CEP</label>
+                                            <input type="text" class="form-control" id="cep" required>
+                                        </div>
+                                        <div class="col-md-8 mb-3">
+                                            <label for="address" class="form-label">Endereço</label>
+                                            <input type="text" class="form-control" id="address" required>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-4 mb-3">
+                                            <label for="number" class="form-label">Número</label>
+                                            <input type="text" class="form-control" id="number" required>
+                                        </div>
+                                        <div class="col-md-8 mb-3">
+                                            <label for="complement" class="form-label">Complemento</label>
+                                            <input type="text" class="form-control" id="complement">
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="neighborhood" class="form-label">Bairro</label>
+                                            <input type="text" class="form-control" id="neighborhood" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="city" class="form-label">Cidade</label>
+                                            <input type="text" class="form-control" id="city" required>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="state" class="form-label">Estado</label>
+                                            <select class="form-select" id="state" required>
+                                                <option value="">Selecione</option>
+                                                <!-- Estados serão carregados via JavaScript -->
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="country" class="form-label">País</label>
+                                            <input type="text" class="form-control" id="country" value="Brasil" readonly>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">Método de Entrega</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="radio" name="delivery-method" id="normal-delivery" value="normal" checked>
+                                    <label class="form-check-label" for="normal-delivery">
+                                        <strong>Entrega Normal</strong> - 40-45 minutos
+                                    </label>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="radio" name="delivery-method" id="fast-delivery" value="fast">
+                                    <label class="form-check-label" for="fast-delivery">
+                                        <strong>Entrega Rápida</strong> - 20-25 minutos
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="delivery-method" id="pickup" value="pickup">
+                                    <label class="form-check-label" for="pickup">
+                                        <strong>Buscar na Farmácia</strong> - Retirada na farmácia mais próxima
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">Resumo do Pedido</h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="checkout-items">
+                                    <!-- Itens do checkout serão carregados via JavaScript -->
+                                </div>
+                                <hr>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Subtotal:</span>
+                                    <span id="checkout-subtotal">R$ 0,00</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Frete:</span>
+                                    <span id="checkout-shipping">R$ 0,00</span>
+                                </div>
+                                <hr>
+                                <div class="d-flex justify-content-between mb-3">
+                                    <strong>Total:</strong>
+                                    <strong id="checkout-total">R$ 0,00</strong>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">Forma de Pagamento</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="radio" name="payment-method" id="credit-card" value="credit-card" checked>
+                                    <label class="form-check-label" for="credit-card">
+                                        Cartão de Crédito
+                                    </label>
+                                </div>
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="radio" name="payment-method" id="pix" value="pix">
+                                    <label class="form-check-label" for="pix">
+                                        Pix
+                                    </label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="payment-method" id="boleto" value="boleto">
+                                    <label class="form-check-label" for="boleto">
+                                        Boleto Bancário
+                                    </label>
+                                </div>
+                                
+                                <div class="mt-4">
+                                    <label for="prescription" class="form-label">Receita Médica (se necessário)</label>
+                                    <input type="file" class="form-control" id="prescription" accept="image/*,.pdf">
+                                    <div class="form-text">Envie a receita médica em documento, foto ou print</div>
+                                </div>
+                                
+                                <button class="btn btn-primary w-100 mt-4" id="confirm-purchase">Confirmar Compra</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Páginas de Login e Cadastro -->
+    <section id="login" class="page-section">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-6">
+                    <div class="login-container">
+                        <h2 class="text-center mb-4">Entrar no DrugHub</h2>
+                        <form id="login-form">
+                            <div class="mb-3">
+                                <label for="login-email" class="form-label">E-mail</label>
+                                <input type="email" class="form-control" id="login-email" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="login-password" class="form-label">Senha</label>
+                                <input type="password" class="form-control" id="login-password" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="login-role" class="form-label">Tipo de Usuário</label>
+                                <select class="form-select" id="login-role" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="client">Cliente</option>
+                                    <option value="delivery">Entregador</option>
+                                    <option value="admin">Administrador</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 mb-3">Entrar</button>
+                            <div class="text-center">
+                                <a href="#" id="show-register">Não tem uma conta? Cadastre-se</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="register" class="page-section">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="login-container">
+                        <h2 class="text-center mb-4">Cadastrar no DrugHub</h2>
+                        <form id="register-form">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="register-name" class="form-label">Nome Completo</label>
+                                    <input type="text" class="form-control" id="register-name" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="register-email" class="form-label">E-mail</label>
+                                    <input type="email" class="form-control" id="register-email" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="register-cpf" class="form-label">CPF</label>
+                                    <input type="text" class="form-control" id="register-cpf" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="register-phone" class="form-label">Telefone</label>
+                                    <input type="tel" class="form-control" id="register-phone" required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="register-password" class="form-label">Senha</label>
+                                    <input type="password" class="form-control" id="register-password" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="register-confirm-password" class="form-label">Confirmar Senha</label>
+                                    <input type="password" class="form-control" id="register-confirm-password" required>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="register-role" class="form-label">Tipo de Usuário</label>
+                                <select class="form-select" id="register-role" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="client">Cliente</option>
+                                    <option value="delivery">Entregador</option>
+                                    <option value="admin">Administrador</option>
+                                </select>
+                            </div>
+                            <div id="delivery-fields" style="display: none;">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label for="register-vehicle" class="form-label">Veículo</label>
+                                        <select class="form-select" id="register-vehicle">
+                                            <option value="">Selecione...</option>
+                                            <option value="bike">Bicicleta</option>
+                                            <option value="motorcycle">Moto</option>
+                                            <option value="car">Carro</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label for="register-license" class="form-label">CNH (apenas para moto/carro)</label>
+                                        <input type="text" class="form-control" id="register-license">
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100 mb-3">Cadastrar</button>
+                            <div class="text-center">
+                                <a href="#" id="show-login">Já tem uma conta? Faça login</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Área Administrativa -->
+    <div id="admin-pages" style="display: none;">
+        <div class="container-fluid">
+            <div class="row">
+                <!-- Sidebar -->
+                <div class="col-md-2 admin-sidebar">
+                    <div class="d-flex flex-column p-3">
+                        <h4 class="text-white mb-4">Painel Admin</h4>
+                        <ul class="nav nav-pills flex-column mb-auto">
+                            <li class="nav-item">
+                                <a href="#" class="nav-link active" data-admin-page="dashboard">
+                                    <i class="bi bi-speedometer2"></i> Dashboard
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link" data-admin-page="products">
+                                    <i class="bi bi-box-seam"></i> Produtos
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link" data-admin-page="stock">
+                                    <i class="bi bi-clipboard-data"></i> Estoque
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link" data-admin-page="suppliers">
+                                    <i class="bi bi-truck"></i> Fornecedores
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link" data-admin-page="employees">
+                                    <i class="bi bi-people"></i> Funcionários
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link" data-admin-page="chat">
+                                    <i class="bi bi-chat-dots"></i> Chat
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="#" class="nav-link" data-admin-page="stats">
+                                    <i class="bi bi-graph-up"></i> Estatísticas
+                                </a>
+                            </li>
+                        </ul>
+                        <hr>
+                        <div class="dropdown">
+                            <a href="#" class="d-flex align-items-center text-white text-decoration-none dropdown-toggle" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle me-2"></i>
+                                <strong id="admin-user-name">Admin</strong>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-dark text-small shadow">
+                                <li><a class="dropdown-item" href="#" id="admin-logout">Sair</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conteúdo Principal -->
+                <div class="col-md-10 p-4">
+                    <!-- Dashboard -->
+                    <div id="admin-dashboard" class="admin-page active">
+                        <h2 class="mb-4">Dashboard</h2>
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-3">
+                                <div class="card stats-card stats-sales">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <h5 class="card-title">Vendas Hoje</h5>
+                                                <h2 class="text-primary">R$ 2.847</h2>
+                                            </div>
+                                            <div class="align-self-center">
+                                                <i class="bi bi-cart-check display-6 text-primary"></i>
+                                            </div>
+                                        </div>
+                                        <p class="card-text"><span class="text-success">+12%</span> em relação à ontem</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card stats-card stats-products">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <h5 class="card-title">Produtos</h5>
+                                                <h2 class="text-success">156</h2>
+                                            </div>
+                                            <div class="align-self-center">
+                                                <i class="bi bi-box display-6 text-success"></i>
+                                            </div>
+                                        </div>
+                                        <p class="card-text"><span class="text-danger">3</span> com estoque baixo</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card stats-card stats-users">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <h5 class="card-title">Clientes</h5>
+                                                <h2 class="text-info">1.247</h2>
+                                            </div>
+                                            <div class="align-self-center">
+                                                <i class="bi bi-people display-6 text-info"></i>
+                                            </div>
+                                        </div>
+                                        <p class="card-text"><span class="text-success">+8</span> novos hoje</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card stats-card stats-revenue">
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between">
+                                            <div>
+                                                <h5 class="card-title">Receita Mensal</h5>
+                                                <h2 class="text-warning">R$ 42.580</h2>
+                                            </div>
+                                            <div class="align-self-center">
+                                                <i class="bi bi-currency-dollar display-6 text-warning"></i>
+                                            </div>
+                                        </div>
+                                        <p class="card-text"><span class="text-success">+15%</span> em relação ao mês anterior</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">Pedidos Recentes</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table table-hover">
+                                                <thead>
+                                                    <tr>
+                                                        <th>ID</th>
+                                                        <th>Cliente</th>
+                                                        <th>Data</th>
+                                                        <th>Valor</th>
+                                                        <th>Status</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>#ORD-0012</td>
+                                                        <td>João Silva</td>
+                                                        <td>10/05/2023</td>
+                                                        <td>R$ 87,90</td>
+                                                        <td><span class="badge bg-success">Entregue</span></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>#ORD-0011</td>
+                                                        <td>Maria Santos</td>
+                                                        <td>10/05/2023</td>
+                                                        <td>R$ 124,50</td>
+                                                        <td><span class="badge bg-warning">Em transporte</span></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>#ORD-0010</td>
+                                                        <td>Pedro Oliveira</td>
+                                                        <td>09/05/2023</td>
+                                                        <td>R$ 45,20</td>
+                                                        <td><span class="badge bg-info">Processando</span></td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>#ORD-0009</td>
+                                                        <td>Ana Costa</td>
+                                                        <td>09/05/2023</td>
+                                                        <td>R$ 67,80</td>
+                                                        <td><span class="badge bg-success">Entregue</span></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">Produtos Mais Vendidos</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <ul class="list-group list-group-flush">
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                Benegrip
+                                                <span class="badge bg-primary rounded-pill">42</span>
+                                            </li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                Dersani Hidrogel
+                                                <span class="badge bg-primary rounded-pill">38</span>
+                                            </li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                Serum Princípia
+                                                <span class="badge bg-primary rounded-pill">35</span>
+                                            </li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                Ibuprofeno
+                                                <span class="badge bg-primary rounded-pill">29</span>
+                                            </li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                Pasta Colgate
+                                                <span class="badge bg-primary rounded-pill">27</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gerenciamento de Produtos -->
+                    <div id="admin-products" class="admin-page">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2>Gerenciar Produtos</h2>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProductModal">
+                                <i class="bi bi-plus-circle"></i> Adicionar Produto
+                            </button>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Nome</th>
+                                                <th>Categoria</th>
+                                                <th>Preço</th>
+                                                <th>Estoque</th>
+                                                <th>Status</th>
+                                                <th>Ações</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="admin-products-table">
+                                            <!-- Produtos serão carregados via JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Controle de Estoque -->
+                    <div id="admin-stock" class="admin-page">
+                        <h2 class="mb-4">Controle de Estoque</h2>
+
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <div class="card bg-warning bg-opacity-10">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Produtos com Estoque Baixo</h5>
+                                        <h2 class="text-warning">3</h2>
+                                        <p class="card-text">Produtos que precisam de reposição urgente</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-danger bg-opacity-10">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Produtos em Falta</h5>
+                                        <h2 class="text-danger">1</h2>
+                                        <p class="card-text">Produtos sem estoque disponível</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-success bg-opacity-10">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Produtos com Estoque Alto</h5>
+                                        <h2 class="text-success">12</h2>
+                                        <p class="card-text">Produtos com estoque acima do necessário</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">Situação do Estoque</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Produto</th>
+                                                <th>Estoque Atual</th>
+                                                <th>Estoque Mínimo</th>
+                                                <th>Status</th>
+                                                <th>Ações</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="admin-stock-table">
+                                            <!-- Dados de estoque serão carregados via JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fornecedores -->
+                    <div id="admin-suppliers" class="admin-page">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2>Fornecedores</h2>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addSupplierModal">
+                                <i class="bi bi-plus-circle"></i> Adicionar Fornecedor
+                            </button>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Nome</th>
+                                                <th>Contato</th>
+                                                <th>Telefone</th>
+                                                <th>Produtos Fornecidos</th>
+                                                <th>Ações</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="admin-suppliers-table">
+                                            <!-- Fornecedores serão carregados via JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Funcionários -->
+                    <div id="admin-employees" class="admin-page">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h2>Funcionários</h2>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addEmployeeModal">
+                                <i class="bi bi-plus-circle"></i> Adicionar Funcionário
+                            </button>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Nome</th>
+                                                <th>Cargo</th>
+                                                <th>Farmácia</th>
+                                                <th>Telefone</th>
+                                                <th>Status</th>
+                                                <th>Ações</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="admin-employees-table">
+                                            <!-- Funcionários serão carregados via JavaScript -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Chat -->
+                    <div id="admin-chat" class="admin-page">
+                        <h2 class="mb-4">Chat de Suporte</h2>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">Conversas</h5>
+                                    </div>
+                                    <div class="card-body p-0">
+                                        <div class="list-group list-group-flush" id="chat-conversations">
+                                            <!-- Conversas serão carregadas via JavaScript -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="card">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <h5 class="mb-0" id="chat-with">Selecione uma conversa</h5>
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                                <i class="bi bi-person"></i> Tipo
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li><a class="dropdown-item" href="#" data-chat-type="client">Clientes</a></li>
+                                                <li><a class="dropdown-item" href="#" data-chat-type="delivery">Entregadores</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                    <div class="card-body p-0">
+                                        <div class="chat-container" id="admin-chat-messages">
+                                            <!-- Mensagens serão carregadas via JavaScript -->
+                                        </div>
+                                        <div class="p-3 border-top">
+                                            <div class="input-group">
+                                                <input type="text" class="form-control" placeholder="Digite sua mensagem..." id="admin-chat-input">
+                                                <button class="btn btn-primary" id="admin-send-message">
+                                                    <i class="bi bi-send"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Estatísticas -->
+                    <div id="admin-stats" class="admin-page">
+                        <h2 class="mb-4">Estatísticas de Vendas</h2>
+
+                        <div class="row mb-4">
+                            <div class="col-md-8">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">Vendas Mensais</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <canvas id="salesChart" height="100"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">Categorias Mais Vendidas</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <canvas id="categoriesChart" height="250"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">Produtos Mais Rentáveis</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <canvas id="productsChart" height="200"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="mb-0">Métodos de Pagamento</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <canvas id="paymentChart" height="200"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h5>DrugHub</h5>
+                    <p>Sua farmácia online de confiança, oferecendo medicamentos e produtos de saúde com qualidade e entrega rápida.</p>
+                </div>
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <h5>Links Rápidos</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-white" data-page="home">Início</a></li>
+                        <li><a href="#" class="text-white" data-page="products">Produtos</a></li>
+                        <li><a href="#" class="text-white" data-page="faq">F.A.Q</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contato</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="bi bi-telephone"></i> (11) 1234-5678</li>
+                        <li><i class="bi bi-whatsapp"></i> (11) 91234-5678</li>
+                        <li><i class="bi bi-envelope"></i> contato@drughub.com</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center">
+                <p>&copy; 2023 DrugHub. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modais -->
+    <!-- Modal Adicionar Produto -->
+    <div class="modal fade" id="addProductModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Adicionar Produto</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="add-product-form">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="product-name" class="form-label">Nome do Produto</label>
+                                <input type="text" class="form-control" id="product-name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="product-category" class="form-label">Categoria</label>
+                                <select class="form-select" id="product-category" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="generics">Genéricos</option>
+                                    <option value="tarjados">Tarjados</option>
+                                    <option value="hygiene">Higiene</option>
+                                    <option value="beauty">Beleza</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="product-price" class="form-label">Preço</label>
+                                <input type="number" class="form-control" id="product-price" step="0.01" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="product-stock" class="form-label">Estoque</label>
+                                <input type="number" class="form-control" id="product-stock" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="product-description" class="form-label">Descrição</label>
+                            <textarea class="form-control" id="product-description" rows="3"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="product-laboratory" class="form-label">Laboratório</label>
+                                <input type="text" class="form-control" id="product-laboratory">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="product-substance" class="form-label">Substância Ativa</label>
+                                <input type="text" class="form-control" id="product-substance">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label for="product-concentration" class="form-label">Concentração</label>
+                                <input type="text" class="form-control" id="product-concentration">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="product-form" class="form-label">Forma Farmacêutica</label>
+                                <input type="text" class="form-control" id="product-form">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="product-quantity" class="form-label">Quantidade</label>
+                                <input type="text" class="form-control" id="product-quantity">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="product-tarja" class="form-label">Tarja</label>
+                                <select class="form-select" id="product-tarja">
+                                    <option value="none">Sem tarja</option>
+                                    <option value="vermelha">Vermelha</option>
+                                    <option value="preta">Preta</option>
+                                    <option value="amarela">Amarela</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="product-prescription" class="form-label">Prescrição Médica</label>
+                                <select class="form-select" id="product-prescription">
+                                    <option value="false">Não</option>
+                                    <option value="true">Sim</option>
+                                </select>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="save-product">Salvar Produto</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Adicionar Fornecedor -->
+    <div class="modal fade" id="addSupplierModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Adicionar Fornecedor</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="add-supplier-form">
+                        <div class="mb-3">
+                            <label for="supplier-name" class="form-label">Nome do Fornecedor</label>
+                            <input type="text" class="form-control" id="supplier-name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="supplier-contact" class="form-label">Contato</label>
+                            <input type="text" class="form-control" id="supplier-contact" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="supplier-phone" class="form-label">Telefone</label>
+                            <input type="text" class="form-control" id="supplier-phone" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="supplier-email" class="form-label">E-mail</label>
+                            <input type="email" class="form-control" id="supplier-email">
+                        </div>
+                        <div class="mb-3">
+                            <label for="supplier-products" class="form-label">Produtos Fornecidos</label>
+                            <textarea class="form-control" id="supplier-products" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="save-supplier">Salvar Fornecedor</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Adicionar Funcionário -->
+    <div class="modal fade" id="addEmployeeModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Adicionar Funcionário</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="add-employee-form">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="employee-name" class="form-label">Nome</label>
+                                <input type="text" class="form-control" id="employee-name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="employee-role" class="form-label">Cargo</label>
+                                <select class="form-select" id="employee-role" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="farmaceutico">Farmacêutico</option>
+                                    <option value="atendente">Atendente</option>
+                                    <option value="caixa">Caixa</option>
+                                    <option value="gerente">Gerente</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="employee-pharmacy" class="form-label">Farmácia</label>
+                                <select class="form-select" id="employee-pharmacy" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="centro">Centro</option>
+                                    <option value="zona-norte">Zona Norte</option>
+                                    <option value="zona-sul">Zona Sul</option>
+                                    <option value="zona-leste">Zona Leste</option>
+                                    <option value="zona-oeste">Zona Oeste</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="employee-phone" class="form-label">Telefone</label>
+                                <input type="text" class="form-control" id="employee-phone" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="employee-email" class="form-label">E-mail</label>
+                            <input type="email" class="form-control" id="employee-email" required>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="save-employee">Salvar Funcionário</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Dados dos produtos
+        const products = [
+            {
+                id: 1,
+                name: "Benegrip",
+                description: "Benegrip é um medicamento utilizado para o alívio sintomático da febre e de dores de intensidade leve a moderada, como dores de cabeça, dores de dente, dor de garganta, dores musculares, dores nas costas, dores da artrite, e dores associadas à gripe e resfriado comum.",
+                price: 32.90,
+                category: "tarjados",
+                image: "BENEGRIP",
+                laboratory: "Hypera Pharma",
+                substance: "Paracetamol, Maleato de clorfeniramina, Cloridrato de fenilefrina",
+                concentration: "500mg + 2mg + 4mg",
+                form: "Comprimido",
+                quantity: "20 comprimidos",
+                tarja: "vermelha",
+                prescription: true,
+                featured: true,
+                stock: 15,
+                minStock: 10
+            },
+            {
+                id: 2,
+                name: "Dersani Hidrogel",
+                description: "Hidratante corporal que proporciona hidratação intensiva e prolongada, deixando a pele macia e suave. Com fórmula enriquecida com ativos hidratantes, é ideal para peles secas e sensíveis.",
+                price: 79.44,
+                category: "beauty",
+                image: "DERSANI",
+                laboratory: "Dersani",
+                substance: "Ácido hialurônico, Vitamina E",
+                concentration: "2% + 0.5%",
+                form: "Gel",
+                quantity: "200g",
+                tarja: "none",
+                prescription: false,
+                featured: true,
+                stock: 42,
+                minStock: 20
+            },
+            {
+                id: 3,
+                name: "Serum Princípia",
+                description: "Sérum facial com vitamina C que proporciona ação antioxidante, uniformiza o tom da pele, reduz manchas e previne os sinais de envelhecimento. Textura leve e de rápida absorção.",
+                price: 51.59,
+                category: "beauty",
+                image: "SÉRUM",
+                laboratory: "Princípia",
+                substance: "Vitamina C, Ácido ferúlico, Vitamina E",
+                concentration: "10% + 0.5% + 0.5%",
+                form: "Sérum",
+                quantity: "30ml",
+                tarja: "none",
+                prescription: false,
+                featured: true,
+                stock: 28,
+                minStock: 15
+            },
+            {
+                id: 4,
+                name: "Pasta Colgate",
+                description: "Pasta dental com flúor que ajuda a prevenir cáries, combate a placa bacteriana e proporciona hálito fresco. Fórmula avançada que limpa profundamente e protege os dentes.",
+                price: 3.69,
+                category: "hygiene",
+                image: "COLGATE",
+                laboratory: "Colgate-Palmolive",
+                substance: "Fluoreto de sódio",
+                concentration: "1450ppm",
+                form: "Pasta",
+                quantity: "90g",
+                tarja: "none",
+                prescription: false,
+                featured: true,
+                stock: 120,
+                minStock: 50
+            },
+            {
+                id: 5,
+                name: "Ibuprofeno",
+                description: "Medicamento anti-inflamatório não esteroidal utilizado para o alívio de dores de intensidade leve a moderada, como dor de cabeça, dor de dente, dor muscular, dor nas costas, dor menstrual e para alívio da febre.",
+                price: 15.90,
+                category: "generics",
+                image: "IBUPROFENO",
+                laboratory: "Medley",
+                substance: "Ibuprofeno",
+                concentration: "400mg",
+                form: "Comprimido",
+                quantity: "20 comprimidos",
+                tarja: "vermelha",
+                prescription: true,
+                featured: false,
+                stock: 35,
+                minStock: 20
+            },
+            {
+                id: 6,
+                name: "Enterogermina",
+                description: "Probiótico que auxilia na restauração da flora intestinal, indicado para casos de diarreia, uso de antibióticos e desequilíbrios da microbiota intestinal. Cada frasco contém 2 bilhões de esporos de Bacillus clausii.",
+                price: 28.50,
+                category: "generics",
+                image: "ENTEROGERMINA",
+                laboratory: "Sanofi",
+                substance: "Bacillus clausii",
+                concentration: "2 bilhões de esporos",
+                form: "Suspensão oral",
+                quantity: "5 flaconetes de 5ml",
+                tarja: "none",
+                prescription: false,
+                featured: false,
+                stock: 0,
+                minStock: 10
+            },
+            {
+                id: 7,
+                name: "Dorflex",
+                description: "Analgésico e relaxante muscular indicado para o alívio de dores musculares, cefaleia e enxaqueca. Age combatendo a contração muscular excessiva e aliviando a dor.",
+                price: 18.75,
+                category: "tarjados",
+                image: "DORFLEX",
+                laboratory: "Sanofi",
+                substance: "Dipirona sódica, Citrato de orfenadrina, Cafeína",
+                concentration: "300mg + 35mg + 50mg",
+                form: "Comprimido",
+                quantity: "10 comprimidos",
+                tarja: "vermelha",
+                prescription: true,
+                featured: false,
+                stock: 8,
+                minStock: 15
+            },
+            {
+                id: 8,
+                name: "Sabonete Líquido Protex",
+                description: "Sabonete líquido que oferece proteção antibacteriana, eliminando 99% das bactérias. Com fórmula suave que respeita a pele, mantendo-a limpa e protegida.",
+                price: 12.90,
+                category: "hygiene",
+                image: "PROTEX",
+                laboratory: "Colgate-Palmolive",
+                substance: "Triclosan",
+                concentration: "0.5%",
+                form: "Líquido",
+                quantity: "250ml",
+                tarja: "none",
+                prescription: false,
+                featured: false,
+                stock: 65,
+                minStock: 30
+            }
+        ];
+
+        // Dados de fornecedores
+        const suppliers = [
+            {
+                id: 1,
+                name: "Hypera Pharma",
+                contact: "Carlos Silva",
+                phone: "(11) 3456-7890",
+                email: "vendas@hyperapharma.com.br",
+                products: "Benegrip, Dorflex, outros medicamentos"
+            },
+            {
+                id: 2,
+                name: "Sanofi",
+                contact: "Ana Oliveira",
+                phone: "(11) 2345-6789",
+                email: "vendas@sanofi.com.br",
+                products: "Enterogermina, outros medicamentos"
+            },
+            {
+                id: 3,
+                name: "Medley",
+                contact: "Roberto Santos",
+                phone: "(11) 4567-8901",
+                email: "vendas@medley.com.br",
+                products: "Ibuprofeno, outros genéricos"
+            },
+            {
+                id: 4,
+                name: "Colgate-Palmolive",
+                contact: "Mariana Costa",
+                phone: "(11) 5678-9012",
+                email: "vendas@colgate.com.br",
+                products: "Pasta Colgate, Sabonete Protex, produtos de higiene"
+            }
+        ];
+
+        // Dados de funcionários
+        const employees = [
+            {
+                id: 1,
+                name: "João Silva",
+                role: "Farmacêutico",
+                pharmacy: "Centro",
+                phone: "(11) 98765-4321",
+                email: "joao.silva@drughub.com",
+                status: "Ativo"
+            },
+            {
+                id: 2,
+                name: "Maria Santos",
+                role: "Atendente",
+                pharmacy: "Zona Sul",
+                phone: "(11) 97654-3210",
+                email: "maria.santos@drughub.com",
+                status: "Ativo"
+            },
+            {
+                id: 3,
+                name: "Pedro Oliveira",
+                role: "Caixa",
+                pharmacy: "Centro",
+                phone: "(11) 96543-2109",
+                email: "pedro.oliveira@drughub.com",
+                status: "Ativo"
+            },
+            {
+                id: 4,
+                name: "Ana Costa",
+                role: "Gerente",
+                pharmacy: "Zona Norte",
+                phone: "(11) 95432-1098",
+                email: "ana.costa@drughub.com",
+                status: "Ativo"
+            }
+        ];
+
+        // Dados de conversas de chat
+        const chatConversations = [
+            {
+                id: 1,
+                name: "João Silva",
+                type: "client",
+                lastMessage: "Gostaria de saber sobre o prazo de entrega",
+                unread: 2,
+                messages: [
+                    { sender: "client", text: "Olá, gostaria de saber sobre o prazo de entrega", time: "10:30" },
+                    { sender: "admin", text: "Olá João! O prazo de entrega normal é de 40-45 minutos", time: "10:32" },
+                    { sender: "client", text: "E para a zona sul?", time: "10:33" },
+                    { sender: "admin", text: "Para a zona sul o prazo é o mesmo, mas temos entrega rápida em 20-25 minutos", time: "10:35" }
+                ]
+            },
+            {
+                id: 2,
+                name: "Carlos Entregador",
+                type: "delivery",
+                lastMessage: "Preciso de informações sobre a rota",
+                unread: 0,
+                messages: [
+                    { sender: "delivery", text: "Bom dia, preciso de informações sobre a rota de hoje", time: "09:15" },
+                    { sender: "admin", text: "Bom dia Carlos! A rota de hoje está no sistema, zona leste primeiro", time: "09:20" }
+                ]
+            },
+            {
+                id: 3,
+                name: "Mariana Souza",
+                type: "client",
+                lastMessage: "O produto chegou danificado",
+                unread: 1,
+                messages: [
+                    { sender: "client", text: "Olá, o produto que recebi chegou danificado", time: "14:20" },
+                    { sender: "admin", text: "Sinto muito pelo ocorrido. Pode nos enviar uma foto?", time: "14:25" }
+                ]
+            }
+        ];
+
+        // Estado da aplicação
+        let cart = JSON.parse(localStorage.getItem('cart')) || [];
+        let favorites = JSON.parse(localStorage.getItem('favorites')) || [];
+        let currentProduct = null;
+        let currentCategory = 'all';
+        let currentUser = JSON.parse(localStorage.getItem('currentUser')) || null;
+        let currentChat = null;
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            loadFeaturedProducts();
+            loadProducts();
+            updateCartCount();
+            setupEventListeners();
+            loadStates();
+            checkUserStatus();
+            initializeAdminData();
+            initializeCharts();
+        });
+
+        // Inicializar a aplicação
+        function initializeApp() {
+            // Verificar se há uma categoria específica na URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const category = urlParams.get('category');
+            if (category) {
+                showPage('products', category);
+            }
+        }
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Navegação
+            document.querySelectorAll('[data-page]').forEach(element => {
+                element.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    const category = this.getAttribute('data-category');
+                    showPage(page, category);
+                });
+            });
+
+            // Pesquisa
+            document.getElementById('search-btn').addEventListener('click', performSearch);
+            document.getElementById('search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+
+            // Carrinho
+            document.getElementById('cart-btn').addEventListener('click', function() {
+                showPage('cart');
+            });
+
+            // Favoritos
+            document.getElementById('favorites-btn').addEventListener('click', function() {
+                showPage('favorites');
+            });
+
+            // Login/Cadastro
+            document.getElementById('login-btn').addEventListener('click', function() {
+                showPage('login');
+            });
+
+            document.getElementById('show-register').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('register');
+            });
+
+            document.getElementById('show-login').addEventListener('click', function(e) {
+                e.preventDefault();
+                showPage('login');
+            });
+
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                loginUser();
+            });
+
+            document.getElementById('register-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                registerUser();
+            });
+
+            document.getElementById('register-role').addEventListener('change', function() {
+                const deliveryFields = document.getElementById('delivery-fields');
+                if (this.value === 'delivery') {
+                    deliveryFields.style.display = 'block';
+                } else {
+                    deliveryFields.style.display = 'none';
+                }
+            });
+
+            // Filtros
+            document.getElementById('apply-filters').addEventListener('click', applyFilters);
+            document.getElementById('price-filter').addEventListener('input', function() {
+                document.getElementById('price-filter-value').textContent = `R$ ${this.value}`;
+            });
+
+            // Ordenação
+            document.getElementById('sort-products').addEventListener('change', sortProducts);
+
+            // Checkout
+            document.getElementById('checkout-btn').addEventListener('click', function() {
+                if (cart.length === 0) {
+                    alert('Seu carrinho está vazio!');
+                    return;
+                }
+                showPage('checkout');
+                updateCheckoutSummary();
+            });
+
+            document.getElementById('confirm-purchase').addEventListener('click', confirmPurchase);
+
+            // Métodos de entrega
+            document.querySelectorAll('input[name="delivery-method"]').forEach(radio => {
+                radio.addEventListener('change', updateCheckoutSummary);
+            });
+
+            // Botão comprar agora
+            document.getElementById('buy-now-btn').addEventListener('click', function() {
+                if (!currentProduct) return;
+                
+                const quantity = parseInt(document.getElementById('product-quantity-input').value);
+                addToCart(currentProduct, quantity);
+                showPage('checkout');
+                updateCheckoutSummary();
+            });
+
+            // Admin
+            document.querySelectorAll('[data-admin-page]').forEach(element => {
+                element.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-admin-page');
+                    showAdminPage(page);
+                });
+            });
+
+            document.getElementById('admin-logout').addEventListener('click', function(e) {
+                e.preventDefault();
+                logoutUser();
+            });
+
+            // Chat
+            document.getElementById('admin-send-message').addEventListener('click', sendAdminMessage);
+            document.getElementById('admin-chat-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendAdminMessage();
+                }
+            });
+
+            document.querySelectorAll('[data-chat-type]').forEach(element => {
+                element.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const type = this.getAttribute('data-chat-type');
+                    filterChatConversations(type);
+                });
+            });
+
+            // Salvar dados
+            document.getElementById('save-product').addEventListener('click', saveProduct);
+            document.getElementById('save-supplier').addEventListener('click', saveSupplier);
+            document.getElementById('save-employee').addEventListener('click', saveEmployee);
+        }
+
+        // Verificar status do usuário
+        function checkUserStatus() {
+            if (currentUser) {
+                updateUserInterface();
+                
+                if (currentUser.role === 'admin') {
+                    showAdminInterface();
+                }
+            }
+        }
+
+        // Atualizar interface do usuário
+        function updateUserInterface() {
+            const userMenu = document.getElementById('user-menu');
+            let badgeClass = 'bg-secondary';
+            let badgeText = 'Cliente';
+            
+            if (currentUser.role === 'admin') {
+                badgeClass = 'admin-badge';
+                badgeText = 'Admin';
+            } else if (currentUser.role === 'delivery') {
+                badgeClass = 'delivery-badge';
+                badgeText = 'Entregador';
+            }
+            
+            userMenu.innerHTML = `
+                <div class="dropdown">
+                    <button class="btn btn-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-person"></i> ${currentUser.name}
+                        <span class="badge ${badgeClass} user-badge">${badgeText}</span>
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#" id="user-logout">Sair</a></li>
+                    </ul>
+                </div>
+            `;
+            
+            document.getElementById('user-logout').addEventListener('click', function(e) {
+                e.preventDefault();
+                logoutUser();
+            });
+        }
+
+        // Mostrar interface administrativa
+        function showAdminInterface() {
+            document.getElementById('client-pages').style.display = 'none';
+            document.getElementById('admin-pages').style.display = 'block';
+            document.getElementById('main-nav').style.display = 'none';
+            
+            document.getElementById('admin-user-name').textContent = currentUser.name;
+        }
+
+        // Mostrar interface do cliente
+        function showClientInterface() {
+            document.getElementById('client-pages').style.display = 'block';
+            document.getElementById('admin-pages').style.display = 'none';
+            document.getElementById('main-nav').style.display = 'flex';
+        }
+
+        // Login do usuário
+        function loginUser() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const role = document.getElementById('login-role').value;
+            
+            // Simulação de autenticação
+            // Em um sistema real, isso seria uma chamada API
+            if (email && password && role) {
+                currentUser = {
+                    name: email.split('@')[0],
+                    email: email,
+                    role: role
+                };
+                
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                updateUserInterface();
+                
+                if (role === 'admin') {
+                    showAdminInterface();
+                    showPage('dashboard');
+                } else {
+                    showClientInterface();
+                    showPage('home');
+                }
+                
+                showNotification('Login realizado com sucesso!');
+            } else {
+                alert('Por favor, preencha todos os campos.');
+            }
+        }
+
+        // Cadastro do usuário
+        function registerUser() {
+            const name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const cpf = document.getElementById('register-cpf').value;
+            const phone = document.getElementById('register-phone').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+            const role = document.getElementById('register-role').value;
+            const vehicle = document.getElementById('register-vehicle').value;
+            const license = document.getElementById('register-license').value;
+            
+            if (password !== confirmPassword) {
+                alert('As senhas não coincidem.');
+                return;
+            }
+            
+            if (name && email && cpf && phone && password && role) {
+                currentUser = {
+                    name: name,
+                    email: email,
+                    role: role
+                };
+                
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                
+                updateUserInterface();
+                
+                if (role === 'admin') {
+                    showAdminInterface();
+                    showPage('dashboard');
+                } else {
+                    showClientInterface();
+                    showPage('home');
+                }
+                
+                showNotification('Cadastro realizado com sucesso!');
+            } else {
+                alert('Por favor, preencha todos os campos obrigatórios.');
+            }
+        }
+
+        // Logout do usuário
+        function logoutUser() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            
+            document.getElementById('user-menu').innerHTML = `
+                <button class="btn btn-light" id="login-btn">
+                    <i class="bi bi-person"></i> Entrar
+                </button>
+            `;
+            
+            document.getElementById('login-btn').addEventListener('click', function() {
+                showPage('login');
+            });
+            
+            showClientInterface();
+            showPage('home');
+            
+            showNotification('Logout realizado com sucesso!');
+        }
+
+        // Mostrar página específica
+        function showPage(pageName, category = null) {
+            // Esconder todas as páginas
+            document.querySelectorAll('.page-section').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // Mostrar a página solicitada
+            document.getElementById(pageName).classList.add('active');
+
+            // Atualizar navegação ativa
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // Executar ações específicas para cada página
+            switch(pageName) {
+                case 'home':
+                    document.querySelector('[data-page="home"]').classList.add('active');
+                    break;
+                case 'products':
+                    if (category) {
+                        currentCategory = category;
+                        document.querySelector(`[data-category="${category}"]`).classList.add('active');
+                        updateProductsTitle(category);
+                    }
+                    document.querySelector('[data-page="products"]').classList.add('active');
+                    loadProducts();
+                    break;
+                case 'product-detail':
+                    if (currentProduct) {
+                        loadProductDetail(currentProduct);
+                    }
+                    break;
+                case 'search':
+                    // A pesquisa já foi executada pelo performSearch()
+                    break;
+                case 'favorites':
+                    loadFavorites();
+                    break;
+                case 'cart':
+                    loadCart();
+                    break;
+                case 'checkout':
+                    updateCheckoutSummary();
+                    break;
+            }
+
+            // Rolar para o topo
+            window.scrollTo(0, 0);
+        }
+
+        // Mostrar página administrativa
+        function showAdminPage(pageName) {
+            // Esconder todas as páginas administrativas
+            document.querySelectorAll('.admin-page').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // Mostrar a página solicitada
+            document.getElementById(`admin-${pageName}`).classList.add('active');
+
+            // Atualizar navegação ativa
+            document.querySelectorAll('.admin-sidebar .nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            document.querySelector(`[data-admin-page="${pageName}"]`).classList.add('active');
+
+            // Executar ações específicas para cada página
+            switch(pageName) {
+                case 'products':
+                    loadAdminProducts();
+                    break;
+                case 'stock':
+                    loadAdminStock();
+                    break;
+                case 'suppliers':
+                    loadAdminSuppliers();
+                    break;
+                case 'employees':
+                    loadAdminEmployees();
+                    break;
+                case 'chat':
+                    loadAdminChat();
+                    break;
+                case 'stats':
+                    updateCharts();
+                    break;
+            }
+        }
+
+        // Inicializar dados administrativos
+        function initializeAdminData() {
+            loadAdminProducts();
+            loadAdminStock();
+            loadAdminSuppliers();
+            loadAdminEmployees();
+            loadAdminChat();
+        }
+
+        // Carregar produtos em destaque
+        function loadFeaturedProducts() {
+            const container = document.getElementById('featured-products');
+            container.innerHTML = '';
+
+            const featuredProducts = products.filter(product => product.featured);
+
+            featuredProducts.forEach(product => {
+                const productCard = createProductCard(product);
+                container.appendChild(productCard);
+            });
+        }
+
+        // Carregar todos os produtos
+        function loadProducts() {
+            const container = document.getElementById('products-list');
+            container.innerHTML = '';
+
+            let filteredProducts = products;
+
+            // Filtrar por categoria se especificada
+            if (currentCategory && currentCategory !== 'all') {
+                filteredProducts = filteredProducts.filter(product => product.category === currentCategory);
+            }
+
+            // Aplicar ordenação
+            const sortBy = document.getElementById('sort-products').value;
+            filteredProducts = sortProductList(filteredProducts, sortBy);
+
+            if (filteredProducts.length === 0) {
+                container.innerHTML = '<div class="col-12 text-center py-5"><p>Nenhum produto encontrado.</p></div>';
+                return;
+            }
+
+            filteredProducts.forEach(product => {
+                const productCard = createProductCard(product);
+                container.appendChild(productCard);
+            });
+
+            // Carregar laboratórios para o filtro
+            loadLaboratories();
+        }
+
+        // Criar card de produto
+        function createProductCard(product) {
+            const col = document.createElement('div');
+            col.className = 'col-md-6 col-lg-4 col-xl-3';
+
+            const isFavorite = favorites.includes(product.id);
+            const favoriteClass = isFavorite ? 'active' : '';
+
+            let tarjaBadge = '';
+            if (product.tarja !== 'none') {
+                const tarjaClass = `tarja-${product.tarja}`;
+                tarjaBadge = `<span class="badge badge-tarja ${tarjaClass}">Tarja ${product.tarja}</span>`;
+            }
+
+            col.innerHTML = `
+                <div class="card product-card h-100">
+                    <div class="position-relative">
+                        <div class="product-image">
+                            ${product.image}
+                        </div>
+                        ${tarjaBadge}
+                        <button class="btn btn-sm position-absolute top-0 start-0 m-2 favorite-btn ${favoriteClass}" data-product-id="${product.id}">
+                            <i class="bi bi-heart${isFavorite ? '-fill' : ''}"></i>
+                        </button>
+                    </div>
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title">${product.name}</h5>
+                        <p class="card-text flex-grow-1">${product.description.substring(0, 100)}...</p>
+                        <div class="mt-auto">
+                            <div class="price mb-2">R$ ${product.price.toFixed(2)}</div>
+                            <button class="btn btn-primary w-100 add-to-cart" data-product-id="${product.id}">
+                                <i class="bi bi-cart-plus"></i> Adicionar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Adicionar eventos
+            col.querySelector('.add-to-cart').addEventListener('click', function() {
+                const productId = parseInt(this.getAttribute('data-product-id'));
+                const product = products.find(p => p.id === productId);
+                addToCart(product, 1);
+            });
+
+            col.querySelector('.favorite-btn').addEventListener('click', function() {
+                const productId = parseInt(this.getAttribute('data-product-id'));
+                toggleFavorite(productId);
+                this.classList.toggle('active');
+                this.querySelector('i').classList.toggle('bi-heart');
+                this.querySelector('i').classList.toggle('bi-heart-fill');
+            });
+
+            // Evento para ver detalhes do produto
+            col.querySelector('.card').addEventListener('click', function(e) {
+                if (!e.target.closest('.add-to-cart') && !e.target.closest('.favorite-btn')) {
+                    const productId = parseInt(col.querySelector('.favorite-btn').getAttribute('data-product-id'));
+                    currentProduct = products.find(p => p.id === productId);
+                    showPage('product-detail');
+                }
+            });
+
+            return col;
+        }
+
+        // Carregar detalhes do produto
+        function loadProductDetail(product) {
+            document.getElementById('product-detail-name').textContent = product.name;
+            document.getElementById('product-detail-price').textContent = `R$ ${product.price.toFixed(2)}`;
+            document.getElementById('product-detail-description').textContent = product.description;
+            
+            // Atualizar breadcrumb
+            document.getElementById('product-breadcrumb').textContent = product.name;
+            
+            // Atualizar categoria
+            let categoryText = '';
+            switch(product.category) {
+                case 'generics': categoryText = 'Genéricos'; break;
+                case 'tarjados': categoryText = 'Tarjados'; break;
+                case 'hygiene': categoryText = 'Higiene'; break;
+                case 'beauty': categoryText = 'Beleza'; break;
+            }
+            document.getElementById('product-category').textContent = categoryText;
+            
+            // Atualizar tarja
+            const tarjaElement = document.getElementById('product-tarja');
+            if (product.tarja !== 'none') {
+                tarjaElement.textContent = `Tarja ${product.tarja}`;
+                tarjaElement.className = `badge tarja-${product.tarja}`;
+            } else {
+                tarjaElement.textContent = 'Sem tarja';
+                tarjaElement.className = 'badge bg-secondary';
+            }
+            
+            // Atualizar informações detalhadas
+            document.getElementById('product-laboratory').textContent = product.laboratory;
+            document.getElementById('product-substance').textContent = product.substance;
+            document.getElementById('product-concentration').textContent = product.concentration;
+            document.getElementById('product-form').textContent = product.form;
+            document.getElementById('product-quantity').textContent = product.quantity;
+            
+            // Atualizar imagem
+            const imageContainer = document.querySelector('.product-detail-image');
+            imageContainer.innerHTML = product.image;
+            
+            // Atualizar botão de favoritos
+            const isFavorite = favorites.includes(product.id);
+            const favoriteBtn = document.getElementById('product-favorite-btn');
+            if (isFavorite) {
+                favoriteBtn.classList.add('active');
+                favoriteBtn.querySelector('i').classList.remove('bi-heart');
+                favoriteBtn.querySelector('i').classList.add('bi-heart-fill');
+            } else {
+                favoriteBtn.classList.remove('active');
+                favoriteBtn.querySelector('i').classList.remove('bi-heart-fill');
+                favoriteBtn.querySelector('i').classList.add('bi-heart');
+            }
+            
+            // Configurar evento do botão de favoritos
+            favoriteBtn.onclick = function() {
+                toggleFavorite(product.id);
+                const isNowFavorite = favorites.includes(product.id);
+                this.classList.toggle('active', isNowFavorite);
+                this.querySelector('i').classList.toggle('bi-heart', !isNowFavorite);
+                this.querySelector('i').classList.toggle('bi-heart-fill', isNowFavorite);
+            };
+            
+            // Configurar quantidade
+            document.getElementById('decrease-qty').onclick = function() {
+                const quantityInput = document.getElementById('product-quantity-input');
+                if (parseInt(quantityInput.value) > 1) {
+                    quantityInput.value = parseInt(quantityInput.value) - 1;
+                }
+            };
+            
+            document.getElementById('increase-qty').onclick = function() {
+                const quantityInput = document.getElementById('product-quantity-input');
+                quantityInput.value = parseInt(quantityInput.value) + 1;
+            };
+            
+            // Configurar botão adicionar ao carrinho
+            document.getElementById('add-to-cart-btn').onclick = function() {
+                const quantity = parseInt(document.getElementById('product-quantity-input').value);
+                addToCart(product, quantity);
+            };
+            
+            // Aviso sobre prescrição
+            const prescriptionWarning = document.getElementById('prescription-warning');
+            if (product.prescription) {
+                prescriptionWarning.innerHTML = '<div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i> Este produto requer prescrição médica para venda.</div>';
+            } else {
+                prescriptionWarning.innerHTML = '';
+            }
+        }
+
+        // Executar pesquisa
+        function performSearch() {
+            const query = document.getElementById('search-input').value.trim();
+            if (!query) return;
+
+            document.getElementById('search-query').textContent = query;
+            
+            const results = products.filter(product => 
+                product.name.toLowerCase().includes(query.toLowerCase()) ||
+                product.description.toLowerCase().includes(query.toLowerCase()) ||
+                product.laboratory.toLowerCase().includes(query.toLowerCase()) ||
+                product.substance.toLowerCase().includes(query.toLowerCase())
+            );
+
+            const container = document.getElementById('search-results');
+            container.innerHTML = '';
+
+            if (results.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <i class="bi bi-search display-1 text-muted"></i>
+                        <h3 class="mt-3">Nenhum resultado encontrado</h3>
+                        <p class="text-muted">Tente usar outros termos de pesquisa</p>
+                    </div>
+                `;
+            } else {
+                results.forEach(product => {
+                    const productCard = createProductCard(product);
+                    container.appendChild(productCard);
+                });
+            }
+
+            showPage('search');
+        }
+
+        // Carregar favoritos
+        function loadFavorites() {
+            const container = document.getElementById('favorites-list');
+            const emptyMessage = document.getElementById('empty-favorites');
+            
+            container.innerHTML = '';
+            
+            if (favorites.length === 0) {
+                emptyMessage.style.display = 'block';
+                return;
+            }
+            
+            emptyMessage.style.display = 'none';
+            
+            favorites.forEach(favId => {
+                const product = products.find(p => p.id === favId);
+                if (product) {
+                    const productCard = createProductCard(product);
+                    container.appendChild(productCard);
+                }
+            });
+        }
+
+        // Carregar carrinho
+        function loadCart() {
+            const container = document.getElementById('cart-items');
+            const emptyMessage = document.getElementById('empty-cart');
+            const cartContent = document.getElementById('cart-content');
+            
+            container.innerHTML = '';
+            
+            if (cart.length === 0) {
+                emptyMessage.style.display = 'block';
+                cartContent.style.display = 'none';
+                return;
+            }
+            
+            emptyMessage.style.display = 'none';
+            cartContent.style.display = 'block';
+            
+            let subtotal = 0;
+            
+            cart.forEach((item, index) => {
+                const product = item.product;
+                const quantity = item.quantity;
+                const itemTotal = product.price * quantity;
+                subtotal += itemTotal;
+                
+                const cartItem = document.createElement('div');
+                cartItem.className = 'd-flex align-items-center mb-3 pb-3 border-bottom';
+                cartItem.innerHTML = `
+                    <div class="cart-item-image me-3">
+                        ${product.image}
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">${product.name}</h6>
+                        <p class="text-muted mb-0">${product.quantity}</p>
+                        <div class="d-flex align-items-center mt-2">
+                            <div class="input-group input-group-sm" style="width: 120px;">
+                                <button class="btn btn-outline-secondary decrease-qty" type="button" data-index="${index}">-</button>
+                                <input type="text" class="form-control text-center" value="${quantity}" readonly>
+                                <button class="btn btn-outline-secondary increase-qty" type="button" data-index="${index}">+</button>
+                            </div>
+                            <button class="btn btn-outline-danger btn-sm ms-3 remove-item" data-index="${index}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <div class="fw-bold">R$ ${itemTotal.toFixed(2)}</div>
+                        <small class="text-muted">R$ ${product.price.toFixed(2)} cada</small>
+                    </div>
+                `;
+                
+                container.appendChild(cartItem);
+            });
+            
+            // Calcular totais
+            const shipping = 5.90; // Valor fixo de frete para exemplo
+            const total = subtotal + shipping;
+            
+            document.getElementById('cart-subtotal').textContent = `R$ ${subtotal.toFixed(2)}`;
+            document.getElementById('cart-shipping').textContent = `R$ ${shipping.toFixed(2)}`;
+            document.getElementById('cart-total').textContent = `R$ ${total.toFixed(2)}`;
+            
+            // Adicionar eventos aos botões do carrinho
+            document.querySelectorAll('.decrease-qty').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    updateCartItemQuantity(index, cart[index].quantity - 1);
+                });
+            });
+            
+            document.querySelectorAll('.increase-qty').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    updateCartItemQuantity(index, cart[index].quantity + 1);
+                });
+            });
+            
+            document.querySelectorAll('.remove-item').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    removeFromCart(index);
+                });
+            });
+        }
+
+        // Atualizar resumo do checkout
+        function updateCheckoutSummary() {
+            const container = document.getElementById('checkout-items');
+            container.innerHTML = '';
+            
+            let subtotal = 0;
+            
+            cart.forEach(item => {
+                const product = item.product;
+                const quantity = item.quantity;
+                const itemTotal = product.price * quantity;
+                subtotal += itemTotal;
+                
+                const checkoutItem = document.createElement('div');
+                checkoutItem.className = 'd-flex justify-content-between mb-2';
+                checkoutItem.innerHTML = `
+                    <div>
+                        <span class="fw-bold">${product.name}</span>
+                        <small class="d-block text-muted">${quantity} x R$ ${product.price.toFixed(2)}</small>
+                    </div>
+                    <span>R$ ${itemTotal.toFixed(2)}</span>
+                `;
+                
+                container.appendChild(checkoutItem);
+            });
+            
+            // Calcular frete
+            let shipping = 5.90; // Entrega normal
+            const deliveryMethod = document.querySelector('input[name="delivery-method"]:checked').value;
+            
+            if (deliveryMethod === 'fast') {
+                shipping = 12.90; // Entrega rápida
+            } else if (deliveryMethod === 'pickup') {
+                shipping = 0; // Retirada na loja
+            }
+            
+            const total = subtotal + shipping;
+            
+            document.getElementById('checkout-subtotal').textContent = `R$ ${subtotal.toFixed(2)}`;
+            document.getElementById('checkout-shipping').textContent = `R$ ${shipping.toFixed(2)}`;
+            document.getElementById('checkout-total').textContent = `R$ ${total.toFixed(2)}`;
+        }
+
+        // Confirmar compra
+        function confirmPurchase() {
+            // Validar formulário
+            const form = document.getElementById('delivery-form');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+            
+            // Verificar se há produtos que exigem prescrição
+            const prescriptionProducts = cart.filter(item => item.product.prescription);
+            if (prescriptionProducts.length > 0) {
+                const prescriptionFile = document.getElementById('prescription').files[0];
+                if (!prescriptionFile) {
+                    alert('Produtos com tarja vermelha/preta exigem receita médica. Por favor, anexe a receita.');
+                    return;
+                }
+            }
+            
+            // Simular processamento da compra
+            alert('Compra realizada com sucesso! Em breve você receberá um e-mail com os detalhes do pedido.');
+            
+            // Limpar carrinho
+            cart = [];
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            
+            // Voltar para a página inicial
+            showPage('home');
+        }
+
+        // Adicionar produto ao carrinho
+        function addToCart(product, quantity) {
+            const existingItem = cart.find(item => item.product.id === product.id);
+            
+            if (existingItem) {
+                existingItem.quantity += quantity;
+            } else {
+                cart.push({
+                    product: product,
+                    quantity: quantity
+                });
+            }
+            
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            
+            // Mostrar notificação
+            showNotification(`${product.name} adicionado ao carrinho!`);
+        }
+
+        // Atualizar quantidade de item no carrinho
+        function updateCartItemQuantity(index, newQuantity) {
+            if (newQuantity < 1) {
+                removeFromCart(index);
+                return;
+            }
+            
+            cart[index].quantity = newQuantity;
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            loadCart();
+        }
+
+        // Remover item do carrinho
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            localStorage.setItem('cart', JSON.stringify(cart));
+            updateCartCount();
+            loadCart();
+        }
+
+        // Alternar favorito
+        function toggleFavorite(productId) {
+            const index = favorites.indexOf(productId);
+            
+            if (index === -1) {
+                favorites.push(productId);
+            } else {
+                favorites.splice(index, 1);
+            }
+            
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+            
+            if (document.getElementById('favorites').classList.contains('active')) {
+                loadFavorites();
+            }
+        }
+
+        // Atualizar contador do carrinho
+        function updateCartCount() {
+            const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+            document.getElementById('cart-count').textContent = totalItems;
+        }
+
+        // Aplicar filtros
+        function applyFilters() {
+            const category = document.getElementById('category-filter').value;
+            const maxPrice = parseInt(document.getElementById('price-filter').value);
+            const laboratory = document.getElementById('laboratory-filter').value;
+            
+            let filteredProducts = products;
+            
+            // Filtrar por categoria
+            if (category !== 'all') {
+                filteredProducts = filteredProducts.filter(product => product.category === category);
+            }
+            
+            // Filtrar por preço
+            filteredProducts = filteredProducts.filter(product => product.price <= maxPrice);
+            
+            // Filtrar por laboratório
+            if (laboratory !== 'all') {
+                filteredProducts = filteredProducts.filter(product => product.laboratory === laboratory);
+            }
+            
+            // Aplicar ordenação
+            const sortBy = document.getElementById('sort-products').value;
+            filteredProducts = sortProductList(filteredProducts, sortBy);
+            
+            // Atualizar lista de produtos
+            const container = document.getElementById('products-list');
+            container.innerHTML = '';
+            
+            if (filteredProducts.length === 0) {
+                container.innerHTML = '<div class="col-12 text-center py-5"><p>Nenhum produto encontrado com os filtros aplicados.</p></div>';
+                return;
+            }
+            
+            filteredProducts.forEach(product => {
+                const productCard = createProductCard(product);
+                container.appendChild(productCard);
+            });
+        }
+
+        // Ordenar produtos
+        function sortProducts() {
+            const sortBy = document.getElementById('sort-products').value;
+            loadProducts(); // Recarregar produtos com a nova ordenação
+        }
+
+        // Ordenar lista de produtos
+        function sortProductList(productList, sortBy) {
+            switch(sortBy) {
+                case 'name':
+                    return productList.sort((a, b) => a.name.localeCompare(b.name));
+                case 'price-low':
+                    return productList.sort((a, b) => a.price - b.price);
+                case 'price-high':
+                    return productList.sort((a, b) => b.price - a.price);
+                default:
+                    return productList;
+            }
+        }
+
+        // Carregar laboratórios para o filtro
+        function loadLaboratories() {
+            const laboratories = [...new Set(products.map(product => product.laboratory))];
+            const select = document.getElementById('laboratory-filter');
+            
+            // Manter a opção atual selecionada
+            const currentValue = select.value;
+            
+            // Limpar opções (exceto "Todos")
+            while (select.children.length > 1) {
+                select.removeChild(select.lastChild);
+            }
+            
+            // Adicionar laboratórios
+            laboratories.forEach(lab => {
+                const option = document.createElement('option');
+                option.value = lab;
+                option.textContent = lab;
+                select.appendChild(option);
+            });
+            
+            // Restaurar seleção anterior
+            select.value = currentValue;
+        }
+
+        // Atualizar título dos produtos
+        function updateProductsTitle(category) {
+            const titleElement = document.getElementById('products-title');
+            
+            switch(category) {
+                case 'generics':
+                    titleElement.textContent = 'Medicamentos Genéricos';
+                    break;
+                case 'tarjados':
+                    titleElement.textContent = 'Medicamentos Tarjados';
+                    break;
+                case 'hygiene':
+                    titleElement.textContent = 'Produtos de Higiene';
+                    break;
+                case 'beauty':
+                    titleElement.textContent = 'Produtos de Beleza';
+                    break;
+                case 'promotions':
+                    titleElement.textContent = 'Promoções';
+                    break;
+                default:
+                    titleElement.textContent = 'Todos os Produtos';
+            }
+        }
+
+        // Carregar estados brasileiros
+        function loadStates() {
+            const states = [
+                'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 
+                'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 
+                'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'
+            ];
+            
+            const select = document.getElementById('state');
+            
+            states.forEach(state => {
+                const option = document.createElement('option');
+                option.value = state;
+                option.textContent = state;
+                select.appendChild(option);
+            });
+        }
+
+        // Mostrar notificação
+        function showNotification(message) {
+            // Criar elemento de notificação
+            const notification = document.createElement('div');
+            notification.className = 'alert alert-success position-fixed top-0 end-0 m-3';
+            notification.style.zIndex = '1050';
+            notification.innerHTML = `
+                <i class="bi bi-check-circle me-2"></i>
+                ${message}
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Remover após 3 segundos
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // ========== FUNÇÕES ADMINISTRATIVAS ==========
+
+        // Carregar produtos na administração
+        function loadAdminProducts() {
+            const container = document.getElementById('admin-products-table');
+            container.innerHTML = '';
+            
+            products.forEach(product => {
+                let statusBadge = '<span class="badge bg-success">Disponível</span>';
+                if (product.stock === 0) {
+                    statusBadge = '<span class="badge bg-danger">Indisponível</span>';
+                } else if (product.stock < product.minStock) {
+                    statusBadge = '<span class="badge bg-warning">Estoque Baixo</span>';
+                }
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${product.id}</td>
+                    <td>${product.name}</td>
+                    <td>${getCategoryName(product.category)}</td>
+                    <td>R$ ${product.price.toFixed(2)}</td>
+                    <td>${product.stock}</td>
+                    <td>${statusBadge}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1 edit-product" data-id="${product.id}">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger delete-product" data-id="${product.id}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                `;
+                
+                container.appendChild(row);
+            });
+            
+            // Adicionar eventos aos botões
+            document.querySelectorAll('.edit-product').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    editProduct(productId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-product').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const productId = parseInt(this.getAttribute('data-id'));
+                    deleteProduct(productId);
+                });
+            });
+        }
+
+        // Carregar estoque na administração
+        function loadAdminStock() {
+            const container = document.getElementById('admin-stock-table');
+            container.innerHTML = '';
+            
+            products.forEach(product => {
+                let status = '';
+                let statusClass = '';
+                
+                if (product.stock === 0) {
+                    status = 'Em Falta';
+                    statusClass = 'out-of-stock';
+                } else if (product.stock < product.minStock) {
+                    status = 'Estoque Baixo';
+                    statusClass = 'low-stock';
+                } else if (product.stock > product.minStock * 2) {
+                    status = 'Estoque Alto';
+                    statusClass = 'high-stock';
+                } else {
+                    status = 'Normal';
+                }
+                
+                const row = document.createElement('tr');
+                row.className = statusClass;
+                row.innerHTML = `
+                    <td>${product.name}</td>
+                    <td>${product.stock}</td>
+                    <td>${product.minStock}</td>
+                    <td>${status}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary update-stock" data-id="${product.id}">
+                            <i class="bi bi-arrow-repeat"></i> Atualizar
+                        </button>
+                    </td>
+                `;
+                
+                container.appendChild(row);
+            });
+        }
+
+        // Carregar fornecedores na administração
+        function loadAdminSuppliers() {
+            const container = document.getElementById('admin-suppliers-table');
+            container.innerHTML = '';
+            
+            suppliers.forEach(supplier => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${supplier.id}</td>
+                    <td>${supplier.name}</td>
+                    <td>${supplier.contact}</td>
+                    <td>${supplier.phone}</td>
+                    <td>${supplier.products}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1 edit-supplier" data-id="${supplier.id}">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger delete-supplier" data-id="${supplier.id}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                `;
+                
+                container.appendChild(row);
+            });
+        }
+
+        // Carregar funcionários na administração
+        function loadAdminEmployees() {
+            const container = document.getElementById('admin-employees-table');
+            container.innerHTML = '';
+            
+            employees.forEach(employee => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${employee.id}</td>
+                    <td>${employee.name}</td>
+                    <td>${employee.role}</td>
+                    <td>${employee.pharmacy}</td>
+                    <td>${employee.phone}</td>
+                    <td><span class="badge bg-success">${employee.status}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary me-1 edit-employee" data-id="${employee.id}">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger delete-employee" data-id="${employee.id}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                `;
+                
+                container.appendChild(row);
+            });
+        }
+
+        // Carregar chat na administração
+        function loadAdminChat() {
+            const container = document.getElementById('chat-conversations');
+            container.innerHTML = '';
+            
+            chatConversations.forEach(conversation => {
+                const unreadBadge = conversation.unread > 0 ? 
+                    `<span class="badge bg-primary rounded-pill">${conversation.unread}</span>` : '';
+                
+                const item = document.createElement('a');
+                item.href = '#';
+                item.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center';
+                item.innerHTML = `
+                    <div>
+                        <div class="fw-bold">${conversation.name}</div>
+                        <small class="text-muted">${conversation.lastMessage}</small>
+                    </div>
+                    ${unreadBadge}
+                `;
+                
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    openChat(conversation);
+                });
+                
+                container.appendChild(item);
+            });
+        }
+
+        // Abrir conversa de chat
+        function openChat(conversation) {
+            currentChat = conversation;
+            document.getElementById('chat-with').textContent = `Conversando com ${conversation.name}`;
+            
+            const container = document.getElementById('admin-chat-messages');
+            container.innerHTML = '';
+            
+            conversation.messages.forEach(message => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `chat-message ${message.sender === 'admin' ? 'user' : 'other'}`;
+                messageDiv.innerHTML = `
+                    <div class="fw-bold">${message.sender === 'admin' ? 'Você' : conversation.name}</div>
+                    <div>${message.text}</div>
+                    <small class="text-muted d-block text-end">${message.time}</small>
+                `;
+                
+                container.appendChild(messageDiv);
+            });
+            
+            container.scrollTop = container.scrollHeight;
+        }
+
+        // Filtrar conversas de chat
+        function filterChatConversations(type) {
+            const filtered = chatConversations.filter(conv => conv.type === type);
+            const container = document.getElementById('chat-conversations');
+            container.innerHTML = '';
+            
+            filtered.forEach(conversation => {
+                const unreadBadge = conversation.unread > 0 ? 
+                    `<span class="badge bg-primary rounded-pill">${conversation.unread}</span>` : '';
+                
+                const item = document.createElement('a');
+                item.href = '#';
+                item.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center';
+                item.innerHTML = `
+                    <div>
+                        <div class="fw-bold">${conversation.name}</div>
+                        <small class="text-muted">${conversation.lastMessage}</small>
+                    </div>
+                    ${unreadBadge}
+                `;
+                
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    openChat(conversation);
+                });
+                
+                container.appendChild(item);
+            });
+        }
+
+        // Enviar mensagem no chat administrativo
+        function sendAdminMessage() {
+            const input = document.getElementById('admin-chat-input');
+            const message = input.value.trim();
+            
+            if (!message || !currentChat) return;
+            
+            // Adicionar mensagem à conversa atual
+            const newMessage = {
+                sender: 'admin',
+                text: message,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+            
+            currentChat.messages.push(newMessage);
+            
+            // Atualizar interface
+            const container = document.getElementById('admin-chat-messages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chat-message user';
+            messageDiv.innerHTML = `
+                <div class="fw-bold">Você</div>
+                <div>${message}</div>
+                <small class="text-muted d-block text-end">${newMessage.time}</small>
+            `;
+            
+            container.appendChild(messageDiv);
+            container.scrollTop = container.scrollHeight;
+            
+            // Limpar campo de entrada
+            input.value = '';
+        }
+
+        // Salvar produto
+        function saveProduct() {
+            // Em um sistema real, isso salvaria no backend
+            alert('Produto salvo com sucesso!');
+            $('#addProductModal').modal('hide');
+            loadAdminProducts();
+            loadAdminStock();
+        }
+
+        // Salvar fornecedor
+        function saveSupplier() {
+            // Em um sistema real, isso salvaria no backend
+            alert('Fornecedor salvo com sucesso!');
+            $('#addSupplierModal').modal('hide');
+            loadAdminSuppliers();
+        }
+
+        // Salvar funcionário
+        function saveEmployee() {
+            // Em um sistema real, isso salvaria no backend
+            alert('Funcionário salvo com sucesso!');
+            $('#addEmployeeModal').modal('hide');
+            loadAdminEmployees();
+        }
+
+        // Editar produto
+        function editProduct(id) {
+            // Em um sistema real, isso carregaria os dados do produto
+            alert(`Editando produto com ID: ${id}`);
+        }
+
+        // Excluir produto
+        function deleteProduct(id) {
+            if (confirm('Tem certeza que deseja excluir este produto?')) {
+                // Em um sistema real, isso excluiria do backend
+                alert(`Produto com ID: ${id} excluído com sucesso!`);
+                loadAdminProducts();
+                loadAdminStock();
+            }
+        }
+
+        // Obter nome da categoria
+        function getCategoryName(category) {
+            switch(category) {
+                case 'generics': return 'Genéricos';
+                case 'tarjados': return 'Tarjados';
+                case 'hygiene': return 'Higiene';
+                case 'beauty': return 'Beleza';
+                default: return category;
+            }
+        }
+
+        // Inicializar gráficos
+        function initializeCharts() {
+            // Gráfico de vendas mensais
+            const salesCtx = document.getElementById('salesChart').getContext('2d');
+            window.salesChart = new Chart(salesCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+                    datasets: [{
+                        label: 'Vendas (R$)',
+                        data: [32000, 35000, 38000, 42000, 45000, 48000, 52000, 55000, 58000, 62000, 65000, 70000],
+                        borderColor: '#2c8cff',
+                        backgroundColor: 'rgba(44, 140, 255, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Vendas Mensais 2023'
+                        }
+                    }
+                }
+            });
+
+            // Gráfico de categorias
+            const categoriesCtx = document.getElementById('categoriesChart').getContext('2d');
+            window.categoriesChart = new Chart(categoriesCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Genéricos', 'Tarjados', 'Higiene', 'Beleza'],
+                    datasets: [{
+                        data: [35, 25, 20, 20],
+                        backgroundColor: [
+                            '#2c8cff',
+                            '#6f42c1',
+                            '#20c997',
+                            '#fd7e14'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        }
+                    }
+                }
+            });
+
+            // Gráfico de produtos mais rentáveis
+            const productsCtx = document.getElementById('productsChart').getContext('2d');
+            window.productsChart = new Chart(productsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Benegrip', 'Dersani', 'Sérum', 'Ibuprofeno', 'Colgate'],
+                    datasets: [{
+                        label: 'Faturamento (R$)',
+                        data: [12500, 9800, 7600, 5200, 3100],
+                        backgroundColor: '#20c997'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Gráfico de métodos de pagamento
+            const paymentCtx = document.getElementById('paymentChart').getContext('2d');
+            window.paymentChart = new Chart(paymentCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Cartão', 'Pix', 'Boleto'],
+                    datasets: [{
+                        data: [60, 30, 10],
+                        backgroundColor: [
+                            '#2c8cff',
+                            '#20c997',
+                            '#fd7e14'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        }
+                    }
+                }
+            });
+        }
+
+        // Atualizar gráficos
+        function updateCharts() {
+            // Em um sistema real, isso atualizaria os dados dos gráficos
+            // Por enquanto, apenas recriamos os gráficos
+            if (window.salesChart) window.salesChart.destroy();
+            if (window.categoriesChart) window.categoriesChart.destroy();
+            if (window.productsChart) window.productsChart.destroy();
+            if (window.paymentChart) window.paymentChart.destroy();
+            
+            initializeCharts();
+        }
+    </script>
+</body>
+</html>
