@@ -1,0 +1,32 @@
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="login-container">
+                <h2 class="text-center mb-4">Entrar no DrugHub</h2>
+                <form onsubmit="loginUser(event)">
+                    <div class="mb-3">
+                        <label for="login-email" class="form-label">E-mail</label>
+                        <input type="email" class="form-control" id="login-email" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="login-password" class="form-label">Senha</label>
+                        <input type="password" class="form-control" id="login-password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="login-role" class="form-label">Tipo de Usuário</label>
+                        <select class="form-select" id="login-role" required>
+                            <option value="">Selecione...</option>
+                            <option value="client">Cliente</option>
+                            <option value="delivery">Entregador</option>
+                            <option value="admin">Administrador</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 mb-3">Entrar</button>
+                    <div class="text-center">
+                        <a href="#" onclick="loadPage('register')">Não tem uma conta? Cadastre-se</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

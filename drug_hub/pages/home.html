@@ -1,0 +1,53 @@
+<!-- Hero Section -->
+<div class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-4 fw-bold">Sua Farmácia Online de Confiança</h1>
+        <p class="lead">Medicamentos, produtos de higiene e beleza com os melhores preços e entrega rápida</p>
+        <div class="mt-4">
+            <button class="btn btn-light btn-lg me-2" onclick="loadPage('products', 'promotions')">Ver Promoções</button>
+            <button class="btn btn-outline-light btn-lg" onclick="loadPage('products')">Todos os Produtos</button>
+        </div>
+    </div>
+</div>
+
+<!-- Categorias -->
+<div class="container">
+    <h2 class="text-center mb-4">Categorias</h2>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 text-center category-card" onclick="loadPage('products', 'generics')" style="cursor: pointer;">
+                <div class="card-body">
+                    <i class="bi bi-capsule display-4 text-primary"></i>
+                    <h3 class="card-title">Genéricos</h3>
+                    <p class="card-text">Medicamentos genéricos com qualidade garantida</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 text-center category-card" onclick="loadPage('products', 'tarjados')" style="cursor: pointer;">
+                <div class="card-body">
+                    <i class="bi bi-prescription2 display-4 text-primary"></i>
+                    <h3 class="card-title">Tarjados</h3>
+                    <p class="card-text">Medicamentos que exigem prescrição médica</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 text-center category-card" onclick="loadPage('products', 'hygiene')" style="cursor: pointer;">
+                <div class="card-body">
+                    <i class="bi bi-droplet display-4 text-primary"></i>
+                    <h3 class="card-title">Higiene</h3>
+                    <p class="card-text">Produtos para sua higiene pessoal e bem-estar</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Produtos em Destaque -->
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Produtos em Destaque</h2>
+    <div class="row g-4" id="featured-products">
+        <!-- Produtos serão carregados via JavaScript -->
+    </div>
+</div>

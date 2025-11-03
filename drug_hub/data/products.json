@@ -1,0 +1,38 @@
+[
+    {
+        "id": 1,
+        "name": "Benegrip",
+        "description": "Benegrip é um medicamento utilizado para o alívio sintomático da febre e de dores de intensidade leve a moderada, como dores de cabeça, dores de dente, dor de garganta, dores musculares, dores nas costas, dores da artrite, e dores associadas à gripe e resfriado comum.",
+        "price": 32.90,
+        "category": "tarjados",
+        "image": "BENEGRIP",
+        "laboratory": "Hypera Pharma",
+        "substance": "Paracetamol, Maleato de clorfeniramina, Cloridrato de fenilefrina",
+        "concentration": "500mg + 2mg + 4mg",
+        "form": "Comprimido",
+        "quantity": "20 comprimidos",
+        "tarja": "vermelha",
+        "prescription": true,
+        "featured": true,
+        "stock": 15,
+        "minStock": 10
+    },
+    {
+        "id": 2,
+        "name": "Dersani Hidrogel",
+        "description": "Hidratante corporal que proporciona hidratação intensiva e prolongada, deixando a peau macia e suave. Com fórmula enriquecida com ativos hidratantes, é ideal para peles secas e sensíveis.",
+        "price": 79.44,
+        "category": "beauty",
+        "image": "DERSANI",
+        "laboratory": "Dersani",
+        "substance": "Ácido hialurônico, Vitamina E",
+        "concentration": "2% + 0.5%",
+        "form": "Gel",
+        "quantity": "200g",
+        "tarja": "none",
+        "prescription": false,
+        "featured": true,
+        "stock": 42,
+        "minStock": 20
+    }
+]

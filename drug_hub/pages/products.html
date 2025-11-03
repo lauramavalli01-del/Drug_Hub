@@ -1,0 +1,124 @@
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 id="products-title">Todos os Produtos</h2>
+        <div class="d-flex">
+            <select class="form-select me-2" id="sort-products">
+                <option value="name">Ordenar por Nome</option>
+                <option value="price-low">Preço: Menor para Maior</option>
+                <option value="price-high">Preço: Maior para Menor</option>
+            </select>
+            <button class="btn btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#filtersSection">
+                <i class="bi bi-funnel"></i> Filtros
+            </button>
+        </div>
+    </div>
+
+    <div class="collapse mb-4" id="filtersSection">
+        <div class="card">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <label class="form-label">Categoria</label>
+                        <select class="form-select" id="category-filter">
+                            <option value="all">Todas as Categorias</option>
+                            <option value="generics">Genéricos</option>
+                            <option value="tarjados">Tarjados</option>
+                            <option value="hygiene">Higiene</option>
+                            <option value="beauty">Beleza</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Preço Máximo</label>
+                        <input type="range" class="form-range" min="0" max="200" step="10" id="price-filter">
+                        <div class="d-flex justify-content-between">
+                            <span>R$ 0</span>
+                            <span id="price-filter-value">R$ 200</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <button class="btn btn-primary w-100 mt-4" onclick="applyFilters()">Aplicar Filtros</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4" id="products-list">
+        <!-- Produtos serão carregados via JavaScript -->
+    </div>
+</div>
+
+<script>
+// Funções específicas da página de produtos
+async function loadProducts() {
+    try {
+        const response = await fetch('../data/products.json');
+        const products = await response.json();
+        
+        let filteredProducts = products;
+        
+        // Filtrar por categoria se especificada
+        if (currentCategory && currentCategory !== 'all') {
+            filteredProducts = filteredProducts.filter(product => product.category === currentCategory);
+            document.getElementById('products-title').textContent = getCategoryName(currentCategory);
+        }
+        
+        // Aplicar ordenação
+        const sortSelect = document.getElementById('sort-products');
+        if (sortSelect) {
+            sortSelect.addEventListener('change', sortProducts);
+            filteredProducts = sortProductList(filteredProducts, sortSelect.value);
+        }
+        
+        const container = document.getElementById('products-list');
+        if (container) {
+            if (filteredProducts.length === 0) {
+                container.innerHTML = '<div class="col-12 text-center py-5"><p>Nenhum produto encontrado.</p></div>';
+                return;
+            }
+            
+            container.innerHTML = filteredProducts.map(product => `
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    ${createProductCard(product)}
+                </div>
+            `).join('');
+            
+            addProductCardEvents();
+        }
+    } catch (error) {
+        console.error('Erro ao carregar produtos:', error);
+    }
+}
+
+function getCategoryName(category) {
+    switch(category) {
+        case 'generics': return 'Medicamentos Genéricos';
+        case 'tarjados': return 'Medicamentos Tarjados';
+        case 'hygiene': return 'Produtos de Higiene';
+        case 'beauty': return 'Produtos de Beleza';
+        case 'promotions': return 'Promoções';
+        default: return 'Todos os Produtos';
+    }
+}
+
+function sortProducts() {
+    loadProducts();
+}
+
+function sortProductList(productList, sortBy) {
+    switch(sortBy) {
+        case 'name':
+            return productList.sort((a, b) => a.name.localeCompare(b.name));
+        case 'price-low':
+            return productList.sort((a, b) => a.price - b.price);
+        case 'price-high':
+            return productList.sort((a, b) => b.price - a.price);
+        default:
+            return productList;
+    }
+}
+
+function applyFilters() {
+    loadProducts();
+}
+</script>
